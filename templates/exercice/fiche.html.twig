@@ -9,7 +9,7 @@
     <article class="carte fiche">
         <div class="fiche-media">
             {% if exercice.image %}
-                <img src="{{ exercice.image }}" alt="Démonstration : {{ exercice.nom }}" width="400" height="400">
+                <img src="{{ exercice.image }}" alt="Démonstration : {{ exercice.nom }}" width="400" height="400" decoding="async">
             {% else %}
                 <span class="image-absente" aria-hidden="true">{{ exercice.nom|first|upper }}</span>
             {% endif %}

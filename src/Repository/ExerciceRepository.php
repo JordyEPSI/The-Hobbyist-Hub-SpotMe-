@@ -17,8 +17,7 @@ class ExerciceRepository extends ServiceEntityRepository
         parent::__construct($registry, Exercice::class);
     }
 
-    // Catalogue trié par nom, avec matériel et muscles chargés en une seule requête.
-    // Filtres facultatifs : un mot du nom, un groupe musculaire principal, un matériel (slugs).
+    // Catalogue trié par nom, filtrable par mot du nom, muscle principal et matériel
     public function findCatalogue(string $recherche = '', string $groupe = '', string $materiel = ''): array
     {
         $requete = $this->createQueryBuilder('e')
@@ -73,18 +72,13 @@ class ExerciceRepository extends ServiceEntityRepository
             return [];
         }
 
-        $exercices = $this->createQueryBuilder('e')
+        // On ne lit que la colonne idWger, sans charger les exercices entiers
+        return $this->createQueryBuilder('e')
+            ->select('e.idWger')
             ->where('e.idWger IN (:ids)')
             ->setParameter('ids', $idsWger)
             ->getQuery()
-            ->getResult();
-
-        $importes = [];
-        foreach ($exercices as $exercice) {
-            $importes[] = $exercice->getIdWger();
-        }
-
-        return $importes;
+            ->getSingleColumnResult();
     }
 
     // Exercices sur lesquels le membre a enregistré au moins une série

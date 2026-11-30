@@ -10,6 +10,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 
 class NoteType extends AbstractType
 {
+    // Choix de la note de 1 à 5
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder->add('note', ChoiceType::class, [
@@ -19,6 +20,7 @@ class NoteType extends AbstractType
         ]);
     }
 
+    // Lie le formulaire à l'entité Noter
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([

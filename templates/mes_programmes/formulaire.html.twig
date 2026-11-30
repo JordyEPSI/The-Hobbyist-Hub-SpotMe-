@@ -6,7 +6,7 @@
     <p class="fil"><a href="{{ path('app_mes_programmes') }}">← Mes programmes</a></p>
 
     <section class="carte carte-formulaire">
-        <h1>{{ programme.id ? 'Modifier le programme' : 'Nouveau programme' }}</h1>
+        <h1>{{ block('title') }}</h1>
 
         {{ form_start(form) }}
             {{ form_errors(form) }}

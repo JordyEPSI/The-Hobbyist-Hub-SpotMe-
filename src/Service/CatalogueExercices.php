@@ -16,6 +16,7 @@ use Symfony\Component\String\Slugger\SluggerInterface;
 
 class CatalogueExercices
 {
+    // Reçoit les services utilisés par la classe (injection de dépendances)
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly ExerciceRepository $exercices,
@@ -52,9 +53,6 @@ class CatalogueExercices
     public function enregistrer(Exercice $exercice, iterable $principaux = [], iterable $secondaires = []): void
     {
         $exercice->setSlug($this->slugUnique($exercice));
-        if ($exercice->getDateCreation() === null) {
-            $exercice->setDateCreation(new \DateTimeImmutable());
-        }
 
         // L'exercice doit avoir un id avant de créer ses liens CIBLER (clé composite)
         $this->em->persist($exercice);
@@ -92,8 +90,7 @@ class CatalogueExercices
 
         $this->enregistrer($exercice, $principaux, $secondaires);
 
-        // Éco-conception : l'image est copiée en local, plus légère (WebP).
-        // Le slug est connu seulement après enregistrer(), d'où ce deuxième flush.
+        // Éco-conception : image copiée en local en WebP (le slug sert de nom de fichier)
         if ($this->images->copierEnLocal($exercice)) {
             $this->em->flush();
         }

@@ -9,12 +9,7 @@
         <header class="titre-page-actions">
             <div>
                 <h1>Séance du {{ seance.dateSeance|date('d/m/Y') }}</h1>
-                <p class="texte-doux">
-                    {{ seance.series|length }} série{{ seance.series|length > 1 ? 's' }}
-                    · {{ seance.volumeTotal|number_format(0, ',', ' ') }} kg soulevés
-                    {% if seance.dureeMin %} · {{ seance.dureeMin }} min{% endif %}
-                    {% if seance.ressenti %} · {{ include('seance/_ressenti.html.twig')|trim }}{% endif %}
-                </p>
+                <p class="texte-doux">{{ include('seance/_resume.html.twig') }}</p>
             </div>
             <div class="actions">
                 <a class="bouton-secondaire" href="{{ path('app_seance_modifier', {id: seance.id}) }}">Modifier</a>

@@ -15,6 +15,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 #[AsCommand(name: 'app:images:copier', description: 'Copie les images des exercices sur le serveur, en WebP allégé')]
 class CopierImagesCommand extends Command
 {
+    // Reçoit les services utilisés par la classe (injection de dépendances)
     public function __construct(
         private readonly ExerciceRepository $exercices,
         private readonly ImagesExercices $images,

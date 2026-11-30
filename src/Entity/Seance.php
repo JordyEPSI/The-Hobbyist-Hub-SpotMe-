@@ -12,6 +12,14 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Entity(repositoryClass: SeanceRepository::class)]
 class Seance
 {
+    // Libellé affiché => valeur enregistrée
+    public const RESSENTIS = [
+        'Facile' => 'facile',
+        'Correcte' => 'correcte',
+        'Difficile' => 'difficile',
+        'Épuisante' => 'epuisante',
+    ];
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -47,6 +55,8 @@ class Seance
     #[ORM\OneToMany(targetEntity: Serie::class, mappedBy: 'seance', orphanRemoval: true, cascade: ['persist'])]
     #[ORM\OrderBy(['numeroSerie' => 'ASC'])]
     #[Assert\Valid]
+    // Sécurité : sans maximum, une requête trafiquée pourrait envoyer des milliers de séries
+    #[Assert\Count(min: 1, max: 50, minMessage: 'Ajoute au moins une série.', maxMessage: '50 séries maximum par séance.')]
     private Collection $series;
 
     public function __construct()
@@ -93,6 +103,17 @@ class Seance
         $this->ressenti = $ressenti;
 
         return $this;
+    }
+
+    // Retourne le libellé du ressenti (Facile...), ou la valeur brute si elle est inconnue
+    public function getRessentiLibelle(): ?string
+    {
+        $libelle = array_search($this->ressenti, self::RESSENTIS, true);
+        if ($libelle === false) {
+            return $this->ressenti;
+        }
+
+        return $libelle;
     }
 
     public function getNotes(): ?string

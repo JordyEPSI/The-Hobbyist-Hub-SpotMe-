@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Programme;
+use App\Entity\Utilisateur;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -30,6 +31,19 @@ class ProgrammeRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    // Programmes d'un membre avec leurs jours, du plus récent au plus ancien
+    public function findDeUtilisateur(Utilisateur $utilisateur): array
+    {
+        return $this->createQueryBuilder('p')
+            ->addSelect('j')
+            ->leftJoin('p.jourProgrammes', 'j')
+            ->where('p.utilisateur = :utilisateur')
+            ->setParameter('utilisateur', $utilisateur)
+            ->orderBy('p.dateCreation', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
+
     // Tous les programmes avec leur auteur, du plus récent au plus ancien (page de modération)
     public function findTousAvecAuteur(): array
     {
@@ -41,24 +55,19 @@ class ProgrammeRepository extends ServiceEntityRepository
             ->getResult();
     }
 
-    // Un programme par son slug, avec ses jours et ses exercices dans l'ordre
+    // Un programme avec ses jours et ses exercices dans l'ordre
     public function findUnAvecDetails(string $slug): ?Programme
     {
-        // Les commentaires et leurs auteurs sont chargés dans la même requête :
-        // sinon Doctrine ferait une requête par commentaire pour afficher le pseudo (problème « N+1 »)
         return $this->createQueryBuilder('p')
-            ->addSelect('u', 'j', 'ep', 'e', 'co', 'cu')
+            ->addSelect('u', 'j', 'ep', 'e')
             ->join('p.utilisateur', 'u')
             ->leftJoin('p.jourProgrammes', 'j')
             ->leftJoin('j.exerciceProgrammes', 'ep')
             ->leftJoin('ep.exercice', 'e')
-            ->leftJoin('p.commentaires', 'co')
-            ->leftJoin('co.utilisateur', 'cu')
             ->where('p.slug = :slug')
             ->setParameter('slug', $slug)
             ->orderBy('j.position', 'ASC')
             ->addOrderBy('ep.position', 'ASC')
-            ->addOrderBy('co.dateCreation', 'DESC')
             ->getQuery()
             ->getOneOrNullResult();
     }

@@ -13,10 +13,10 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\Component\Validator\Constraints as Assert;
 
 class SeanceType extends AbstractType
 {
+    // Champs de la séance et de sa liste de séries
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
@@ -34,12 +34,7 @@ class SeanceType extends AbstractType
                 'label' => 'Ressenti',
                 'required' => false,
                 'placeholder' => 'Non précisé',
-                'choices' => [
-                    'Facile' => 'facile',
-                    'Correcte' => 'correcte',
-                    'Difficile' => 'difficile',
-                    'Épuisante' => 'epuisante',
-                ],
+                'choices' => Seance::RESSENTIS,
             ])
             ->add('notes', TextareaType::class, [
                 'label' => 'Notes',
@@ -54,13 +49,6 @@ class SeanceType extends AbstractType
                 'allow_add' => true,
                 'allow_delete' => true,
                 'by_reference' => false,
-                // Sécurité : sans maximum, une requête trafiquée pourrait envoyer des milliers de séries
-                'constraints' => [new Assert\Count(
-                    min: 1,
-                    max: 50,
-                    minMessage: 'Ajoute au moins une série.',
-                    maxMessage: '50 séries maximum par séance.',
-                )],
             ]);
 
         // Le numéro de série est obligatoire : on le calcule avant la validation (priorité 10 > 0)
@@ -69,6 +57,7 @@ class SeanceType extends AbstractType
         }, 10);
     }
 
+    // Lie le formulaire à l'entité Seance
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([

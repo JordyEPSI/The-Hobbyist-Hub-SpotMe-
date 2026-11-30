@@ -16,6 +16,7 @@ class GestionProgrammes
     public const MAX_JOURS = 7;
     public const MAX_EXERCICES_PAR_JOUR = 15;
 
+    // Reçoit les services utilisés par la classe (injection de dépendances)
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly ProgrammeRepository $programmes,
@@ -30,7 +31,6 @@ class GestionProgrammes
     {
         if ($programme->getId() === null) {
             $programme->setSlug($this->slugUnique($programme->getTitre()));
-            $programme->setDateCreation(new \DateTimeImmutable());
         } else {
             $programme->setDateModification(new \DateTime());
         }
@@ -39,8 +39,7 @@ class GestionProgrammes
         $this->em->flush();
     }
 
-    // Remplace les jours et exercices du programme par ceux envoyés par la page de construction.
-    // Retourne la liste des erreurs : si elle n'est pas vide, rien n'est enregistré.
+    // Remplace les jours du programme, retourne les erreurs (rien n'est enregistré s'il y en a)
     public function enregistrerStructure(Programme $programme, array $jours): array
     {
         if (count($jours) > self::MAX_JOURS) {
@@ -122,8 +121,7 @@ class GestionProgrammes
         return [];
     }
 
-    // Retourne le texte envoyé pour cette clé, ou '' s'il manque ou n'est pas un texte.
-    // Sécurité : une requête trafiquée peut envoyer un tableau à la place d'un texte.
+    // Retourne le texte envoyé pour cette clé, ou '' s'il manque ou n'est pas un texte
     private function texte(array $donnees, string $cle): string
     {
         if (!isset($donnees[$cle]) || !is_string($donnees[$cle])) {

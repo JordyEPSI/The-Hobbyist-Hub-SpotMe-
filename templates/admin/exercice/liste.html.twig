@@ -26,8 +26,8 @@
                     <td><a href="{{ path('app_exercice_fiche', {slug: exercice.slug}) }}">{{ exercice.nom }}</a></td>
                     <td>{{ exercice.materiel.nom }}</td>
                     <td>
-                        {% for cibler in exercice.ciblers %}
-                            {% if cibler.estPrincipal %}{{ cibler.groupeMusculaire.nom }} {% endif %}
+                        {% for groupe in exercice.musclesPrincipaux %}
+                            {{ groupe.nom }}
                         {% endfor %}
                     </td>
                     <td class="actions">

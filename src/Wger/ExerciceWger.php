@@ -5,6 +5,7 @@ namespace App\Wger;
 // Exercice reçu de l'API wger, avec les slugs de nos matériels et groupes musculaires
 final class ExerciceWger
 {
+    // Crée un exercice wger simplifié, en lecture seule
     public function __construct(
         public readonly int $idWger,
         public readonly string $nom,

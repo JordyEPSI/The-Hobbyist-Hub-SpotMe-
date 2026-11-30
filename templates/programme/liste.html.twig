@@ -1,7 +1,5 @@
 {% extends 'base.html.twig' %}
 
-{% set niveaux = {debutant: 'Débutant', intermediaire: 'Intermédiaire', avance: 'Avancé'} %}
-
 {% block title %}Programmes{% endblock %}
 {% block description %}Les programmes de musculation partagés par la communauté SpotMe.{% endblock %}
 
@@ -21,7 +19,7 @@
                         <strong class="carte-programme-titre">{{ programme.titre }}</strong>
                         <span class="texte-doux">par {{ programme.utilisateur.pseudo }}</span>
                         <ul class="badges">
-                            {% if programme.niveau %}<li class="badge">{{ niveaux[programme.niveau] ?? programme.niveau }}</li>{% endif %}
+                            {% if programme.niveau %}<li class="badge">{{ programme.niveauLibelle }}</li>{% endif %}
                             {% if programme.objectif %}<li class="badge">{{ programme.objectif }}</li>{% endif %}
                             <li class="badge">{{ programme.jourProgrammes|length }} jour{{ programme.jourProgrammes|length > 1 ? 's' }}</li>
                         </ul>

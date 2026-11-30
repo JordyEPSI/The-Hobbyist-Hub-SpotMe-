@@ -27,7 +27,7 @@ class MesProgrammesController extends AbstractController
     public function liste(#[CurrentUser] Utilisateur $utilisateur, ProgrammeRepository $programmes): Response
     {
         return $this->render('mes_programmes/liste.html.twig', [
-            'programmes' => $programmes->findBy(['utilisateur' => $utilisateur], ['dateCreation' => 'DESC']),
+            'programmes' => $programmes->findDeUtilisateur($utilisateur),
         ]);
     }
 
@@ -37,7 +37,6 @@ class MesProgrammesController extends AbstractController
     {
         $programme = new Programme();
         $programme->setUtilisateur($utilisateur);
-        $programme->setEstPublic(true);
 
         $form = $this->createForm(ProgrammeType::class, $programme);
         $form->handleRequest($request);

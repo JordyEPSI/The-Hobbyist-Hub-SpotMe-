@@ -1,7 +1,5 @@
 {% extends 'base.html.twig' %}
 
-{% set difficultes = {debutant: 'Débutant', intermediaire: 'Intermédiaire', avance: 'Avancé'} %}
-
 {% block title %}{{ exercice.nom }}{% endblock %}
 {% block description %}{{ exercice.nom }} : muscles travaillés, matériel et consignes d'exécution sur SpotMe.{% endblock %}
 
@@ -25,7 +23,7 @@
                 <dd>{{ exercice.materiel.nom }}</dd>
                 {% if exercice.difficulte %}
                     <dt>Difficulté</dt>
-                    <dd>{{ difficultes[exercice.difficulte] ?? exercice.difficulte }}</dd>
+                    <dd>{{ exercice.difficulteLibelle }}</dd>
                 {% endif %}
             </dl>
 

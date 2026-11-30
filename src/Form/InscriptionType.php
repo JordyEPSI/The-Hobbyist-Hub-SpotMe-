@@ -14,6 +14,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 class InscriptionType extends AbstractType
 {
+    // Champs de l'inscription : email, pseudo et mot de passe
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
@@ -38,6 +39,7 @@ class InscriptionType extends AbstractType
         ;
     }
 
+    // Lie le formulaire à l'entité Utilisateur
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([

@@ -14,6 +14,7 @@ use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
 
 class SecuriteController extends AbstractController
 {
+    // Affiche le formulaire de connexion avec la dernière erreur éventuelle
     #[Route('/connexion', name: 'app_connexion')]
     public function connexion(AuthenticationUtils $authenticationUtils): Response
     {
@@ -27,6 +28,7 @@ class SecuriteController extends AbstractController
         ]);
     }
 
+    // Route de déconnexion, gérée par Symfony
     #[Route('/deconnexion', name: 'app_deconnexion', methods: ['POST'])]
     public function deconnexion(): never
     {
@@ -34,6 +36,7 @@ class SecuriteController extends AbstractController
         throw new \LogicException('Cette méthode est interceptée par la clé logout du pare-feu.');
     }
 
+    // Crée un compte membre et hache son mot de passe
     #[Route('/inscription', name: 'app_inscription')]
     public function inscription(Request $request, UserPasswordHasherInterface $hasher, EntityManagerInterface $em): Response
     {

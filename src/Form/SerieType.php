@@ -14,6 +14,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 
 class SerieType extends AbstractType
 {
+    // Champs d'une série : exercice, répétitions, charge et RPE
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
@@ -32,7 +33,7 @@ class SerieType extends AbstractType
             ->add('chargeKg', NumberType::class, [
                 'label' => 'Charge (kg)',
                 'input' => 'string',
-                'scale' => 2,
+                'scale' => 2, 
                 'html5' => true,
                 'attr' => ['min' => 0, 'max' => 1000, 'step' => '0.5'],
             ])
@@ -44,6 +45,7 @@ class SerieType extends AbstractType
             ]);
     }
 
+    // Lie le formulaire à l'entité Serie
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([

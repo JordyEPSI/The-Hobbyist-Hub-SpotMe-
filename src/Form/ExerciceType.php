@@ -5,6 +5,7 @@ namespace App\Form;
 use App\Entity\Exercice;
 use App\Entity\GroupeMusculaire;
 use App\Entity\Materiel;
+use App\Entity\Programme;
 use Doctrine\ORM\EntityRepository;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
@@ -17,6 +18,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 class ExerciceType extends AbstractType
 {
+    // Champs de l'exercice, avec ses muscles principaux et secondaires
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
@@ -38,26 +40,18 @@ class ExerciceType extends AbstractType
                 'label' => 'Difficulté',
                 'required' => false,
                 'placeholder' => 'Non précisée',
-                'choices' => [
-                    'Débutant' => 'debutant',
-                    'Intermédiaire' => 'intermediaire',
-                    'Avancé' => 'avance',
-                ],
+                'choices' => Programme::NIVEAUX,
             ])
-            // Adresse https, ou image déjà copiée sur le serveur (/images/exercices/...)
             ->add('image', TextType::class, [
                 'label' => 'Image (adresse https)',
                 'required' => false,
-                'constraints' => [new Assert\Regex(
-                    pattern: '#^(https://|/images/exercices/)[^\s"<>]+$#',
-                    message: 'Donne une adresse qui commence par https://',
-                )],
             ])
             // Non liés à l'entité : le service CatalogueExercices crée les liens CIBLER
             ->add('musclesPrincipaux', EntityType::class, $this->optionsMuscles('Muscles principaux', true))
             ->add('musclesSecondaires', EntityType::class, $this->optionsMuscles('Muscles secondaires', false));
     }
 
+    // Retourne les options d'une liste de cases à cocher de groupes musculaires
     private function optionsMuscles(string $label, bool $obligatoire): array
     {
         $options = [
@@ -79,6 +73,7 @@ class ExerciceType extends AbstractType
         return $options;
     }
 
+    // Lie le formulaire à l'entité Exercice
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([

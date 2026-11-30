@@ -1,0 +1,5 @@
+{# Résumé d'une séance : séries, volume, durée et ressenti #}
+{{ seance.series|length }} série{{ seance.series|length > 1 ? 's' }}
+· {{ seance.volumeTotal|number_format(0, ',', ' ') }} kg soulevés
+{% if seance.dureeMin %} · {{ seance.dureeMin }} min{% endif %}
+{% if seance.ressenti %} · {{ seance.ressentiLibelle }}{% endif %}

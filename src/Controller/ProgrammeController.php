@@ -8,6 +8,7 @@ use App\Entity\Programme;
 use App\Entity\Utilisateur;
 use App\Form\CommentaireType;
 use App\Form\NoteType;
+use App\Repository\CommentaireRepository;
 use App\Repository\NoterRepository;
 use App\Repository\ProgrammeRepository;
 use App\Security\Voter\ProgrammeVoter;
@@ -33,7 +34,7 @@ class ProgrammeController extends AbstractController
 
     // Fiche d'un programme, avec les formulaires de commentaire et de note pour les membres
     #[Route('/{slug}', name: 'app_programme_fiche', methods: ['GET'], requirements: ['slug' => '[a-z0-9-]+'])]
-    public function fiche(string $slug, ProgrammeRepository $programmes, NoterRepository $notes): Response
+    public function fiche(string $slug, ProgrammeRepository $programmes, CommentaireRepository $commentaires, NoterRepository $notes): Response
     {
         $programme = $programmes->findUnAvecDetails($slug);
         if ($programme === null) {
@@ -61,6 +62,7 @@ class ProgrammeController extends AbstractController
 
         return $this->render('programme/fiche.html.twig', [
             'programme' => $programme,
+            'commentaires' => $commentaires->findVisiblesPour($programme),
             'form_commentaire' => $formCommentaire,
             'form_note' => $formNote,
         ]);
@@ -69,16 +71,13 @@ class ProgrammeController extends AbstractController
     // Ajoute un commentaire sur un programme visible par le membre
     #[Route('/{slug:programme}/commenter', name: 'app_programme_commenter', methods: ['POST'], requirements: ['slug' => '[a-z0-9-]+'])]
     #[IsGranted('ROLE_USER')]
+    #[IsGranted(ProgrammeVoter::VOIR, 'programme')]
     public function commenter(Programme $programme, #[CurrentUser] Utilisateur $utilisateur, Request $request, EntityManagerInterface $em): Response
     {
-        $this->denyAccessUnlessGranted(ProgrammeVoter::VOIR, $programme);
-
         // Champs remplis avant la validation, qui les vérifie aussi
         $commentaire = new Commentaire();
         $commentaire->setProgramme($programme);
         $commentaire->setUtilisateur($utilisateur);
-        $commentaire->setDateCreation(new \DateTimeImmutable());
-        $commentaire->setEstMasque(false);
 
         $form = $this->createForm(CommentaireType::class, $commentaire);
         $form->handleRequest($request);
@@ -97,9 +96,9 @@ class ProgrammeController extends AbstractController
     // Donne ou modifie sa note (1 à 5) sur le programme d'un autre membre
     #[Route('/{slug:programme}/noter', name: 'app_programme_noter', methods: ['POST'], requirements: ['slug' => '[a-z0-9-]+'])]
     #[IsGranted('ROLE_USER')]
+    #[IsGranted(ProgrammeVoter::VOIR, 'programme')]
     public function noter(Programme $programme, #[CurrentUser] Utilisateur $utilisateur, Request $request, NoterRepository $notes, EntityManagerInterface $em): Response
     {
-        $this->denyAccessUnlessGranted(ProgrammeVoter::VOIR, $programme);
         $retour = $this->redirectToRoute('app_programme_fiche', ['slug' => $programme->getSlug()]);
 
         if ($programme->getUtilisateur() === $utilisateur) {

@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Commentaire;
+use App\Entity\Programme;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -14,6 +15,20 @@ class CommentaireRepository extends ServiceEntityRepository
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Commentaire::class);
+    }
+
+    // Commentaires non masqués d'un programme, avec leur auteur (évite une requête par pseudo)
+    public function findVisiblesPour(Programme $programme): array
+    {
+        return $this->createQueryBuilder('c')
+            ->addSelect('u')
+            ->join('c.utilisateur', 'u')
+            ->where('c.programme = :programme')
+            ->andWhere('c.estMasque = false')
+            ->setParameter('programme', $programme)
+            ->orderBy('c.dateCreation', 'DESC')
+            ->getQuery()
+            ->getResult();
     }
 
     // Tous les commentaires avec leur auteur et leur programme, en une seule requête (page de modération)

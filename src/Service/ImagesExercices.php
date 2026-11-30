@@ -7,14 +7,14 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
-// Éco-conception : on copie les images des exercices sur notre serveur, réduites et en WebP.
-// Avantages : images bien plus légères, et aucune requête des visiteurs vers un site tiers.
+// Éco-conception : copie les images des exercices sur notre serveur, réduites et en WebP
 class ImagesExercices
 {
     private const LARGEUR_MAX = 320;
     private const QUALITE_WEBP = 80;
     private const DOSSIER_PUBLIC = '/images/exercices/';
 
+    // Reçoit les services utilisés par la classe (injection de dépendances)
     public function __construct(
         private readonly HttpClientInterface $client,
         #[Autowire('%kernel.project_dir%/public')]
@@ -22,8 +22,7 @@ class ImagesExercices
     ) {
     }
 
-    // Copie l'image distante de l'exercice en local et met à jour son adresse.
-    // Retourne false si ce n'est pas possible : l'exercice garde alors son image distante.
+    // Copie l'image de l'exercice en local, retourne false si l'image distante est gardée
     public function copierEnLocal(Exercice $exercice): bool
     {
         $url = $exercice->getImage();

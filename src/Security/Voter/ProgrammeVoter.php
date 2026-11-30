@@ -18,11 +18,7 @@ class ProgrammeVoter extends Voter
     // Ce voter ne répond qu'à ses trois droits, sur un programme
     protected function supports(string $attribute, mixed $subject): bool
     {
-        if (!$subject instanceof Programme) {
-            return false;
-        }
-
-        return $attribute === self::VOIR || $attribute === self::MODIFIER || $attribute === self::SUPPRIMER;
+        return $subject instanceof Programme && in_array($attribute, [self::VOIR, self::MODIFIER, self::SUPPRIMER], true);
     }
 
     // Retourne true si l'utilisateur connecté a le droit demandé

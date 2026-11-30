@@ -1,17 +1,17 @@
-{% extends 'base.html.twig' %}
+﻿{% extends 'base.html.twig' %}
 
-{% set difficultes = {debutant: 'Débutant', intermediaire: 'Intermédiaire', avance: 'Avancé'} %}
+{% set difficultes = {debutant: 'DÃ©butant', intermediaire: 'IntermÃ©diaire', avance: 'AvancÃ©'} %}
 
 {% block title %}{{ exercice.nom }}{% endblock %}
-{% block description %}{{ exercice.nom }} : muscles travaillés, matériel et consignes d'exécution sur SpotMe.{% endblock %}
+{% block description %}{{ exercice.nom }} : muscles travaillÃ©s, matÃ©riel et consignes d'exÃ©cution sur SpotMe.{% endblock %}
 
 {% block body %}
-    <p class="fil"><a href="{{ path('app_exercice_liste') }}">← Tous les exercices</a></p>
+    <p class="fil"><a href="{{ path('app_exercice_liste') }}">â† Tous les exercices</a></p>
 
     <article class="carte fiche">
         <div class="fiche-media">
             {% if exercice.image %}
-                <img src="{{ exercice.image }}" alt="Démonstration : {{ exercice.nom }}" width="400" height="400">
+                <img src="{{ exercice.image }}" alt="DÃ©monstration : {{ exercice.nom }}" width="400" height="400" decoding="async">
             {% else %}
                 <span class="image-absente" aria-hidden="true">{{ exercice.nom|first|upper }}</span>
             {% endif %}
@@ -21,19 +21,19 @@
             <h1>{{ exercice.nom }}</h1>
 
             <dl class="infos">
-                <dt>Matériel</dt>
+                <dt>MatÃ©riel</dt>
                 <dd>{{ exercice.materiel.nom }}</dd>
                 {% if exercice.difficulte %}
-                    <dt>Difficulté</dt>
+                    <dt>DifficultÃ©</dt>
                     <dd>{{ difficultes[exercice.difficulte] ?? exercice.difficulte }}</dd>
                 {% endif %}
             </dl>
 
-            <h2>Muscles travaillés</h2>
+            <h2>Muscles travaillÃ©s</h2>
             {{ include('exercice/_muscles.html.twig', {secondaires: true}) }}
             <p class="legende"><span class="badge badge-principal">principal</span> <span class="badge">secondaire</span></p>
 
-            <h2>Exécution</h2>
+            <h2>ExÃ©cution</h2>
             {% if exercice.description %}
                 <p class="description">{{ exercice.description|nl2br }}</p>
             {% else %}
@@ -41,7 +41,7 @@
             {% endif %}
 
             {% if app.user %}
-                <a class="bouton" href="{{ path('app_seance_nouvelle') }}">Noter une séance</a>
+                <a class="bouton" href="{{ path('app_seance_nouvelle') }}">Noter une sÃ©ance</a>
             {% endif %}
         </div>
     </article>

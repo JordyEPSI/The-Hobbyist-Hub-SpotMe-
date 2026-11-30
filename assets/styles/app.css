@@ -218,3 +218,28 @@ fieldset.cases > div { margin: 4px 0; }
     .admin { grid-template-columns: 1fr; }
     .admin-menu { flex-direction: row; flex-wrap: wrap; }
 }
+
+.lien-evitement {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    z-index: 1000;
+    padding: 0.75rem 1rem;
+    background: #111827;
+    color: #ffffff;
+    text-decoration: none;
+}
+
+.lien-evitement:focus {
+    left: 1rem;
+    top: 1rem;
+}
+
+.pied-de-page {
+    margin-top: 3rem;
+    padding: 1.5rem 1rem;
+    border-top: 1px solid #e5e7eb;
+    text-align: center;
+    font-size: 0.9rem;
+    color: #4b5563;
+}

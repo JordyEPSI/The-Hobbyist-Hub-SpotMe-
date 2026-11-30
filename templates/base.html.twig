@@ -5,6 +5,12 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{% block title %}SpotMe{% endblock %} · SpotMe</title>
         <meta name="description" content="{% block description %}SpotMe, la plateforme communautaire de musculation : programmes, séances et suivi de progression.{% endblock %}">
+        <meta name="robots" content="index, follow">
+        <meta name="theme-color" content="#111827">
+        <meta property="og:site_name" content="SpotMe">
+        <meta property="og:title" content="{{ block('title') }} · SpotMe">
+        <meta property="og:description" content="{{ block('description') }}">
+        <meta property="og:type" content="website">
         <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>🏋️</text></svg>">
         {% block stylesheets %}
         {% endblock %}
@@ -14,6 +20,8 @@
         {% endblock %}
     </head>
     <body>
+        <a class="lien-evitement" href="#contenu-principal">Aller au contenu principal</a>
+
         <header class="entete">
             <a class="logo" href="{{ path('app_accueil') }}">SpotMe</a>
             <nav class="nav" aria-label="Navigation principale">
@@ -39,7 +47,7 @@
             </nav>
         </header>
 
-        <main class="contenu">
+        <main id="contenu-principal" class="contenu" tabindex="-1">
             {% for type, messages in app.flashes %}
                 {% for message in messages %}
                     <div class="flash flash-{{ type }}" role="status">{{ message }}</div>
@@ -48,5 +56,9 @@
 
             {% block body %}{% endblock %}
         </main>
+
+        <footer class="pied-de-page">
+            <p><strong>SpotMe</strong> · Application éco-conçue de suivi d'entraînement et de programmes de musculation.</p>
+        </footer>
     </body>
 </html>

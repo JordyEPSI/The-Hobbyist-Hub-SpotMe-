@@ -16,7 +16,7 @@
     <p class="fil"><a href="{{ path('app_seance_liste') }}">← Mes séances</a></p>
 
     <section class="carte">
-        <h1>{{ seance.id ? 'Modifier la séance' : 'Nouvelle séance' }}</h1>
+        <h1>{{ block('title') }}</h1>
 
         {{ form_start(form) }}
             {{ form_errors(form) }}

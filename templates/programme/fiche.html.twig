@@ -1,7 +1,5 @@
 {% extends 'base.html.twig' %}
 
-{% set niveaux = {debutant: 'Débutant', intermediaire: 'Intermédiaire', avance: 'Avancé'} %}
-
 {% block title %}{{ programme.titre }}{% endblock %}
 {% block description %}{{ programme.titre }}, programme de musculation partagé par {{ programme.utilisateur.pseudo }} sur SpotMe.{% endblock %}
 
@@ -31,7 +29,7 @@
             </div>
         </header>
         <ul class="badges">
-            {% if programme.niveau %}<li class="badge">{{ niveaux[programme.niveau] ?? programme.niveau }}</li>{% endif %}
+            {% if programme.niveau %}<li class="badge">{{ programme.niveauLibelle }}</li>{% endif %}
             {% if programme.objectif %}<li class="badge">{{ programme.objectif }}</li>{% endif %}
             {% if programme.noteMoyenne is not null %}<li class="badge badge-principal">★ {{ programme.noteMoyenne|number_format(1, ',') }} / 5</li>{% endif %}
         </ul>
@@ -76,7 +74,6 @@
         {% endif %}
     </article>
 
-    {% set commentaires = programme.commentairesVisibles %}
     <section class="carte">
         <h2>Commentaires ({{ commentaires|length }})</h2>
         {% for commentaire in commentaires %}

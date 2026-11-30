@@ -35,6 +35,7 @@ class ImporterWgerCommand extends Command
         622 => null,
     ];
 
+    // Reçoit les services utilisés par la classe (injection de dépendances)
     public function __construct(
         private readonly WgerClient $wger,
         private readonly CatalogueExercices $catalogue,

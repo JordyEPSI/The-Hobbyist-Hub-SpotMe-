@@ -17,6 +17,7 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 #[AsCommand(name: 'app:creer-admin', description: 'Crée un compte administrateur (ou promeut un compte existant)')]
 class CreerAdminCommand extends Command
 {
+    // Reçoit les services utilisés par la classe (injection de dépendances)
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly UtilisateurRepository $utilisateurs,
@@ -26,6 +27,7 @@ class CreerAdminCommand extends Command
         parent::__construct();
     }
 
+    // Déclare les arguments email et pseudo
     protected function configure(): void
     {
         $this
@@ -33,14 +35,16 @@ class CreerAdminCommand extends Command
             ->addArgument('pseudo', InputArgument::OPTIONAL, 'Pseudo (pour un nouveau compte)');
     }
 
+    // Promeut le compte s'il existe, sinon crée un nouvel administrateur
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
         $email = mb_strtolower(trim($input->getArgument('email')));
 
+        // Compte existant : on le promeut simplement
         $existant = $this->utilisateurs->findOneBy(['email' => $email]);
         if ($existant) {
-            $existant->setRoles(['ROLE_ADMIN']);
+            $existant->setAdmin(true);
             $this->em->flush();
             $io->success(sprintf('%s est maintenant administrateur.', $existant->getPseudo()));
 
@@ -61,10 +65,11 @@ class CreerAdminCommand extends Command
             return Command::INVALID;
         }
 
+        // Nouveau compte : on le crée puis on le valide comme le formulaire d'inscription
         $admin = (new Utilisateur())
             ->setEmail($email)
             ->setPseudo($pseudo)
-            ->setRoles(['ROLE_ADMIN']);
+            ->setAdmin(true);
         $admin->setMotDePasse($this->hasher->hashPassword($admin, $motDePasse));
 
         $erreurs = $this->validator->validate($admin);

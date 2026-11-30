@@ -29,19 +29,11 @@ class WgerController extends AbstractController
         $resultats = [];
         $importes = [];
 
-        if (isset(CorrespondanceWger::GROUPES[$groupe])) {
-            try {
-                $muscleWger = CorrespondanceWger::GROUPES[$groupe][2];
-                $resultats = $wger->rechercher($muscleWger, CorrespondanceWger::idWgerMateriel($materiel));
-
-                $idsWger = [];
-                foreach ($resultats as $resultat) {
-                    $idsWger[] = $resultat->idWger;
-                }
-                $importes = $exercices->findIdsWgerImportes($idsWger);
-            } catch (WgerIndisponibleException $e) {
-                $this->addFlash('erreur', $e->getMessage());
-            }
+        try {
+            $resultats = $this->rechercherSurWger($wger, $groupe, $materiel);
+            $importes = $exercices->findIdsWgerImportes(array_column($resultats, 'idWger'));
+        } catch (WgerIndisponibleException $e) {
+            $this->addFlash('erreur', $e->getMessage());
         }
 
         return $this->render('admin/wger/index.html.twig', [
@@ -77,12 +69,8 @@ class WgerController extends AbstractController
 
         $importes = 0;
         try {
-            // Optimisation : on relance la même recherche, déjà en cache, au lieu
-            // d'appeler wger une fois par exercice coché (20 cochés = 20 appels réseau)
-            $resultats = [];
-            if (isset(CorrespondanceWger::GROUPES[$groupe])) {
-                $resultats = $wger->rechercher(CorrespondanceWger::GROUPES[$groupe][2], CorrespondanceWger::idWgerMateriel($materiel));
-            }
+            // Optimisation : la recherche est déjà en cache, pas d'appel réseau par exercice coché
+            $resultats = $this->rechercherSurWger($wger, $groupe, $materiel);
 
             foreach (array_slice($ids, 0, self::MAX_PAR_IMPORT) as $id) {
                 $exerciceWger = $this->trouver($resultats, (int) $id);
@@ -103,6 +91,18 @@ class WgerController extends AbstractController
         $this->addFlash('succes', $importes.' exercice(s) importé(s) depuis wger.');
 
         return $retour;
+    }
+
+    // Retourne les exercices wger de ce groupe et de ce matériel, ou [] si le groupe est inconnu
+    private function rechercherSurWger(WgerClient $wger, string $groupe, string $materiel): array
+    {
+        if (!isset(CorrespondanceWger::GROUPES[$groupe])) {
+            return [];
+        }
+
+        $muscleWger = CorrespondanceWger::GROUPES[$groupe][2];
+
+        return $wger->rechercher($muscleWger, CorrespondanceWger::idWgerMateriel($materiel));
     }
 
     // Retourne l'exercice qui a cet id wger dans la liste, ou null

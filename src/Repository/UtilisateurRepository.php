@@ -30,15 +30,7 @@ class UtilisateurRepository extends ServiceEntityRepository implements PasswordU
         $this->getEntityManager()->flush();
     }
 
-    /** @return Utilisateur[] */
-    public function findTousParDateInscription(): array
-    {
-        return $this->createQueryBuilder('u')
-            ->orderBy('u.dateInscription', 'DESC')
-            ->getQuery()
-            ->getResult();
-    }
-
+    // Retourne le nombre de comptes administrateurs
     public function compterAdmins(): int
     {
         return (int) $this->createQueryBuilder('u')

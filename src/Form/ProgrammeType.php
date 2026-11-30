@@ -14,6 +14,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 // Informations générales d'un programme (les jours et exercices se placent ensuite en glisser-déposer)
 class ProgrammeType extends AbstractType
 {
+    // Champs des informations générales du programme
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
@@ -33,11 +34,7 @@ class ProgrammeType extends AbstractType
                 'label' => 'Niveau',
                 'required' => false,
                 'placeholder' => 'Non précisé',
-                'choices' => [
-                    'Débutant' => 'debutant',
-                    'Intermédiaire' => 'intermediaire',
-                    'Avancé' => 'avance',
-                ],
+                'choices' => Programme::NIVEAUX,
             ])
             ->add('description', TextareaType::class, [
                 'label' => 'Description',
@@ -50,6 +47,7 @@ class ProgrammeType extends AbstractType
             ]);
     }
 
+    // Lie le formulaire à l'entité Programme
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([

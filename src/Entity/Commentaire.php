@@ -35,6 +35,13 @@ class Commentaire
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private ?Programme $programme = null;
 
+    // Un nouveau commentaire est daté de maintenant et visible
+    public function __construct()
+    {
+        $this->dateCreation = new \DateTimeImmutable();
+        $this->estMasque = false;
+    }
+
     public function getId(): ?int
     {
         return $this->id;

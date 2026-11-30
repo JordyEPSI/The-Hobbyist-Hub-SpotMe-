@@ -14,6 +14,13 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[UniqueEntity(fields: ['slug'], message: 'Un programme porte déjà ce nom.')]
 class Programme
 {
+    // Libellé affiché => valeur enregistrée (aussi utilisé pour la difficulté d'un exercice)
+    public const NIVEAUX = [
+        'Débutant' => 'debutant',
+        'Intermédiaire' => 'intermediaire',
+        'Avancé' => 'avance',
+    ];
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -87,6 +94,8 @@ class Programme
         $this->jourProgrammes = new ArrayCollection();
         $this->notes = new ArrayCollection();
         $this->commentaires = new ArrayCollection();
+        $this->estPublic = true;
+        $this->dateCreation = new \DateTimeImmutable();
     }
 
     public function getId(): ?int
@@ -152,6 +161,17 @@ class Programme
         $this->niveau = $niveau;
 
         return $this;
+    }
+
+    // Retourne le libellé du niveau (Débutant...), ou la valeur brute si elle est inconnue
+    public function getNiveauLibelle(): ?string
+    {
+        $libelle = array_search($this->niveau, self::NIVEAUX, true);
+        if ($libelle === false) {
+            return $this->niveau;
+        }
+
+        return $libelle;
     }
 
     public function isEstPublic(): ?bool
@@ -326,19 +346,6 @@ class Programme
         }
 
         return round($total / count($this->notes), 1);
-    }
-
-    // Commentaires non masqués par la modération
-    public function getCommentairesVisibles(): array
-    {
-        $visibles = [];
-        foreach ($this->commentaires as $commentaire) {
-            if (!$commentaire->isEstMasque()) {
-                $visibles[] = $commentaire;
-            }
-        }
-
-        return $visibles;
     }
 
     public function __toString(): string

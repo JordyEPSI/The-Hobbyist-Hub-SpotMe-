@@ -94,6 +94,19 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
+    // Donne ou retire le rôle administrateur
+    public function setAdmin(bool $admin): static
+    {
+        if ($admin) {
+            $this->roles = ['ROLE_ADMIN'];
+        } else {
+            $this->roles = [];
+        }
+
+        return $this;
+    }
+
+    // Vérifie si le compte a le rôle administrateur
     public function isAdmin(): bool
     {
         return in_array('ROLE_ADMIN', $this->roles, true);

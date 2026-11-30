@@ -10,6 +10,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 
 class CommentaireType extends AbstractType
 {
+    // Champ du commentaire
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder->add('contenu', TextareaType::class, [
@@ -18,6 +19,7 @@ class CommentaireType extends AbstractType
         ]);
     }
 
+    // Lie le formulaire à l'entité Commentaire
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([

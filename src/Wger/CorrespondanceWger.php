@@ -21,7 +21,7 @@ final class CorrespondanceWger
         12 => ['poulie', 'Poulie'],
     ];
 
-    public const SANS_MATERIEL = 7;
+    private const SANS_MATERIEL = 7;
 
     // Tapis et bancs : retenus seulement s'il n'y a pas d'autre matériel
     private const MATERIELS_SECONDAIRES = [4, 8, 9];
@@ -99,10 +99,9 @@ final class CorrespondanceWger
     // Retourne le nom français d'un matériel à partir de son slug
     public static function nomMateriel(string $slug): string
     {
-        foreach (self::MATERIELS as $materiel) {
-            if ($materiel[0] === $slug) {
-                return $materiel[1];
-            }
+        $noms = self::nomsMateriels();
+        if (isset($noms[$slug])) {
+            return $noms[$slug];
         }
 
         return $slug;

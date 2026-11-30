@@ -13,9 +13,11 @@ class WgerClient
     private const FRANCAIS = 12;
     private const ANGLAIS = 2;
     private const DUREE_CACHE = 86400;
+    private const LIMITE = 50;
 
     private HttpClientInterface $client;
 
+    // Reçoit les services utilisés par la classe (injection de dépendances)
     public function __construct(
         HttpClientInterface $client,
         private readonly CacheInterface $cache,
@@ -27,9 +29,9 @@ class WgerClient
     }
 
     // Exercices qui travaillent un muscle, ceux traduits en français en premier
-    public function rechercher(int $muscleWger, ?int $materielWger = null, int $limite = 50): array
+    public function rechercher(int $muscleWger, ?int $materielWger = null): array
     {
-        $parametres = ['muscles' => $muscleWger, 'limit' => $limite];
+        $parametres = ['muscles' => $muscleWger, 'limit' => self::LIMITE];
         if ($materielWger !== null) {
             $parametres['equipment'] = $materielWger;
         }
@@ -117,21 +119,10 @@ class WgerClient
             $francais !== null,
             $this->texteBrut($traduction['description'] ?? ''),
             $this->imagePrincipale($brut['images'] ?? []),
-            CorrespondanceWger::materielPrincipal($this->identifiants($brut['equipment'] ?? [])),
-            CorrespondanceWger::groupes($this->identifiants($brut['muscles'] ?? [])),
-            CorrespondanceWger::groupes($this->identifiants($brut['muscles_secondary'] ?? [])),
+            CorrespondanceWger::materielPrincipal(array_column($brut['equipment'] ?? [], 'id')),
+            CorrespondanceWger::groupes(array_column($brut['muscles'] ?? [], 'id')),
+            CorrespondanceWger::groupes(array_column($brut['muscles_secondary'] ?? [], 'id')),
         );
-    }
-
-    // Retourne uniquement les ids d'une liste d'éléments wger
-    private function identifiants(array $elements): array
-    {
-        $ids = [];
-        foreach ($elements as $element) {
-            $ids[] = $element['id'];
-        }
-
-        return $ids;
     }
 
     // Retourne l'adresse de l'image principale, ou null s'il n'y en a pas

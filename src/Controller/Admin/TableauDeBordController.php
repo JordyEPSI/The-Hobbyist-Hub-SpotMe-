@@ -16,6 +16,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_ADMIN')]
 class TableauDeBordController extends AbstractController
 {
+    // Affiche les chiffres clés du site
     #[Route('', name: 'admin_tableau_de_bord')]
     public function index(
         UtilisateurRepository $utilisateurs,

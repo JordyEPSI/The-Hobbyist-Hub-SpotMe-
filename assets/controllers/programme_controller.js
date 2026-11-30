@@ -120,8 +120,7 @@ export default class extends Controller {
         this.boutonJourTarget.disabled = this.jourTargets.length >= this.maxJoursValue;
     }
 
-    // Juste avant l'envoi : chaque champ reçoit un nom selon sa position,
-    // par exemple jours[0][exercices][2][series], pour que PHP retrouve la structure
+    // Avant l'envoi : nomme chaque champ selon sa position (ex : jours[0][exercices][2][series])
     nommerChamps() {
         const jours = this.jourTargets;
 

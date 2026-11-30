@@ -35,6 +35,8 @@ class Exercice
 
     #[ORM\Column(length: 255, nullable: true)]
     #[Assert\Length(max: 255)]
+    // Adresse https, ou image déjà copiée sur le serveur (/images/exercices/...)
+    #[Assert\Regex(pattern: '#^(https://|/images/exercices/)[^\s"<>]+$#', message: 'Donne une adresse qui commence par https://')]
     private ?string $image = null;
 
     #[ORM\Column(length: 30, nullable: true)]
@@ -63,13 +65,13 @@ class Exercice
     /**
      * @var Collection<int, ExerciceProgramme>
      */
-    #[ORM\OneToMany(targetEntity: ExerciceProgramme::class, mappedBy: 'exercice')]
+    #[ORM\OneToMany(targetEntity: ExerciceProgramme::class, mappedBy: 'exercice', fetch: 'EXTRA_LAZY')]
     private Collection $exerciceProgrammes;
 
     /**
      * @var Collection<int, Serie>
      */
-    #[ORM\OneToMany(targetEntity: Serie::class, mappedBy: 'exercice')]
+    #[ORM\OneToMany(targetEntity: Serie::class, mappedBy: 'exercice', fetch: 'EXTRA_LAZY')]
     private Collection $series;
 
     public function __construct()
@@ -77,6 +79,7 @@ class Exercice
         $this->ciblers = new ArrayCollection();
         $this->exerciceProgrammes = new ArrayCollection();
         $this->series = new ArrayCollection();
+        $this->dateCreation = new \DateTimeImmutable();
     }
 
     public function getId(): ?int
@@ -142,6 +145,17 @@ class Exercice
         $this->difficulte = $difficulte;
 
         return $this;
+    }
+
+    // Retourne le libellé de la difficulté (Débutant...), ou la valeur brute si elle est inconnue
+    public function getDifficulteLibelle(): ?string
+    {
+        $libelle = array_search($this->difficulte, Programme::NIVEAUX, true);
+        if ($libelle === false) {
+            return $this->difficulte;
+        }
+
+        return $libelle;
     }
 
     public function getIdWger(): ?int
@@ -265,6 +279,37 @@ class Exercice
         }
 
         return $this;
+    }
+
+    // Vérifie si l'exercice sert dans une séance ou un programme (count() fait un simple COUNT en base)
+    public function estUtilise(): bool
+    {
+        return count($this->series) > 0 || count($this->exerciceProgrammes) > 0;
+    }
+
+    // Retourne les groupes musculaires principaux de l'exercice
+    public function getMusclesPrincipaux(): array
+    {
+        return $this->muscles(true);
+    }
+
+    // Retourne les groupes musculaires secondaires de l'exercice
+    public function getMusclesSecondaires(): array
+    {
+        return $this->muscles(false);
+    }
+
+    // Retourne les groupes musculaires principaux ou secondaires
+    private function muscles(bool $principal): array
+    {
+        $groupes = [];
+        foreach ($this->ciblers as $cibler) {
+            if ($cibler->isEstPrincipal() === $principal) {
+                $groupes[] = $cibler->getGroupeMusculaire();
+            }
+        }
+
+        return $groupes;
     }
 
     public function __toString(): string

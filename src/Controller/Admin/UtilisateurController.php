@@ -17,14 +17,16 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_ADMIN')]
 class UtilisateurController extends AbstractController
 {
+    // Affiche tous les membres, du plus récent au plus ancien
     #[Route('', name: 'admin_utilisateur_liste', methods: ['GET'])]
     public function liste(UtilisateurRepository $utilisateurs): Response
     {
         return $this->render('admin/utilisateur/liste.html.twig', [
-            'utilisateurs' => $utilisateurs->findTousParDateInscription(),
+            'utilisateurs' => $utilisateurs->findBy([], ['dateInscription' => 'DESC']),
         ]);
     }
 
+    // Crée un compte membre ou administrateur depuis le Back-Office
     #[Route('/nouveau', name: 'admin_utilisateur_nouveau', methods: ['GET', 'POST'])]
     public function nouveau(Request $request, UserPasswordHasherInterface $hasher, EntityManagerInterface $em): Response
     {
@@ -36,9 +38,7 @@ class UtilisateurController extends AbstractController
             $motDePasse = $form->get('motDePasseClair')->getData();
             $utilisateur->setMotDePasse($hasher->hashPassword($utilisateur, $motDePasse));
 
-            if ($form->get('role')->getData() === 'admin') {
-                $utilisateur->setRoles(['ROLE_ADMIN']);
-            }
+            $utilisateur->setAdmin($form->get('role')->getData() === 'admin');
 
             $em->persist($utilisateur);
             $em->flush();
@@ -52,6 +52,7 @@ class UtilisateurController extends AbstractController
         ]);
     }
 
+    // Donne ou retire le rôle administrateur à un membre
     #[Route('/{id}/role-admin', name: 'admin_utilisateur_role_admin', methods: ['POST'], requirements: ['id' => '\d+'])]
     public function basculerRoleAdmin(Utilisateur $utilisateur, Request $request, EntityManagerInterface $em): Response
     {
@@ -68,12 +69,11 @@ class UtilisateurController extends AbstractController
             return $this->redirectToRoute('admin_utilisateur_liste');
         }
 
+        $utilisateur->setAdmin(!$utilisateur->isAdmin());
         if ($utilisateur->isAdmin()) {
-            $utilisateur->setRoles([]);
-            $this->addFlash('succes', sprintf('%s n\'est plus administrateur.', $utilisateur->getPseudo()));
-        } else {
-            $utilisateur->setRoles(['ROLE_ADMIN']);
             $this->addFlash('succes', sprintf('%s est maintenant administrateur.', $utilisateur->getPseudo()));
+        } else {
+            $this->addFlash('succes', sprintf('%s n\'est plus administrateur.', $utilisateur->getPseudo()));
         }
 
         $em->flush();
@@ -81,6 +81,7 @@ class UtilisateurController extends AbstractController
         return $this->redirectToRoute('admin_utilisateur_liste');
     }
 
+    // Supprime le compte d'un membre (sauf le sien)
     #[Route('/{id}/supprimer', name: 'admin_utilisateur_supprimer', methods: ['POST'], requirements: ['id' => '\d+'])]
     public function supprimer(Utilisateur $utilisateur, Request $request, EntityManagerInterface $em): Response
     {

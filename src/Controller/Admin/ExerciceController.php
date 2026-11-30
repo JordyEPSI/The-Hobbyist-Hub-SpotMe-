@@ -53,7 +53,7 @@ class ExerciceController extends AbstractController
         }
 
         // Un exercice déjà utilisé reste au catalogue, pour ne pas casser l'historique des membres
-        if (count($exercice->getSeries()) > 0 || count($exercice->getExerciceProgrammes()) > 0) {
+        if ($exercice->estUtilise()) {
             $this->addFlash('erreur', '« '.$exercice->getNom().' » est utilisé dans des séances ou des programmes, il ne peut pas être supprimé.');
 
             return $this->redirectToRoute('admin_exercice_liste');
@@ -73,17 +73,8 @@ class ExerciceController extends AbstractController
 
         // Pré-coche les muscles déjà associés à l'exercice
         if ($request->isMethod('GET')) {
-            $principaux = [];
-            $secondaires = [];
-            foreach ($exercice->getCiblers() as $cibler) {
-                if ($cibler->isEstPrincipal()) {
-                    $principaux[] = $cibler->getGroupeMusculaire();
-                } else {
-                    $secondaires[] = $cibler->getGroupeMusculaire();
-                }
-            }
-            $form->get('musclesPrincipaux')->setData($principaux);
-            $form->get('musclesSecondaires')->setData($secondaires);
+            $form->get('musclesPrincipaux')->setData($exercice->getMusclesPrincipaux());
+            $form->get('musclesSecondaires')->setData($exercice->getMusclesSecondaires());
         }
 
         $form->handleRequest($request);

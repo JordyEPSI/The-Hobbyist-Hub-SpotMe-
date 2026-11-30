@@ -18,19 +18,13 @@
     {% else %}
         <ul class="liste-seances">
             {% for seance in seances %}
-                {% set groupes = seance.seriesParExercice %}
                 <li>
                     <a class="carte carte-seance" href="{{ path('app_seance_fiche', {id: seance.id}) }}">
                         <time datetime="{{ seance.dateSeance|date('Y-m-d') }}" class="carte-seance-date">{{ seance.dateSeance|date('d/m/Y') }}</time>
                         <span>
-                            {% for groupe in groupes %}{{ groupe.exercice.nom }}{% if not loop.last %}, {% endif %}{% endfor %}
+                            {% for groupe in seance.seriesParExercice %}{{ groupe.exercice.nom }}{% if not loop.last %}, {% endif %}{% endfor %}
                         </span>
-                        <span class="texte-doux">
-                            {{ seance.series|length }} série{{ seance.series|length > 1 ? 's' }}
-                            · {{ seance.volumeTotal|number_format(0, ',', ' ') }} kg soulevés
-                            {% if seance.dureeMin %} · {{ seance.dureeMin }} min{% endif %}
-                            {% if seance.ressenti %} · {{ include('seance/_ressenti.html.twig')|trim }}{% endif %}
-                        </span>
+                        <span class="texte-doux">{{ include('seance/_resume.html.twig') }}</span>
                     </a>
                 </li>
             {% endfor %}

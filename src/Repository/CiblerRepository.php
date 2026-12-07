@@ -11,6 +11,7 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class CiblerRepository extends ServiceEntityRepository
 {
+    // Indique à Doctrine que ce repository gère l'entité Cibler
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Cibler::class);

@@ -5,6 +5,7 @@ import { BarController, BarElement, CategoryScale, Chart, Legend, LinearScale, L
 
 Chart.register(BarController, BarElement, CategoryScale, Legend, LinearScale, LineController, LineElement, PointElement, Tooltip);
 
+// Page Progression : affiche les graphiques de charge et de volume d'un exercice
 export default class extends Controller {
     static targets = ['choix', 'charge', 'volume', 'resume'];
 
@@ -20,6 +21,7 @@ export default class extends Controller {
         this.charger();
     }
 
+    // Quand on quitte la page, on supprime les graphiques pour libérer la mémoire
     disconnect() {
         this.detruireGraphiques();
     }

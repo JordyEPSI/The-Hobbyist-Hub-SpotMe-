@@ -17,7 +17,7 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 #[AsCommand(name: 'app:creer-admin', description: 'Crée un compte administrateur (ou promeut un compte existant)')]
 class CreerAdminCommand extends Command
 {
-    // Reçoit les services utilisés par la classe (injection de dépendances)
+    // Symfony fournit ici les services dont la classe a besoin (injection de dépendances)
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly UtilisateurRepository $utilisateurs,

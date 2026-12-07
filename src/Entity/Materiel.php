@@ -34,11 +34,13 @@ class Materiel
     #[ORM\OneToMany(targetEntity: Exercice::class, mappedBy: 'materiel')]
     private Collection $exercices;
 
+    // Prépare les listes vides des relations
     public function __construct()
     {
         $this->exercices = new ArrayCollection();
     }
 
+    // Getters et setters
     public function getId(): ?int
     {
         return $this->id;
@@ -76,6 +78,7 @@ class Materiel
         return $this->exercices;
     }
 
+    // Ajoute l'élément et le relie de l'autre côté de la relation
     public function addExercice(Exercice $exercice): static
     {
         if (!$this->exercices->contains($exercice)) {
@@ -86,6 +89,7 @@ class Materiel
         return $this;
     }
 
+    // Retire l'élément et supprime le lien de l'autre côté
     public function removeExercice(Exercice $exercice): static
     {
         if ($this->exercices->removeElement($exercice) && $exercice->getMateriel() === $this) {
@@ -95,6 +99,7 @@ class Materiel
         return $this;
     }
 
+    // Texte affiché quand l'objet est utilisé comme une chaîne (listes déroulantes, back-office)
     public function __toString(): string
     {
         return $this->nom ?? '';

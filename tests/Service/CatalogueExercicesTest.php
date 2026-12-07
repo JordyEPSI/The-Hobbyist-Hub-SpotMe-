@@ -17,6 +17,7 @@ class CatalogueExercicesTest extends KernelTestCase
 
     private CatalogueExercices $catalogue;
 
+    // Avant chaque test : base vide et service d'images remplacé par une version sans réseau
     protected function setUp(): void
     {
         self::bootKernel();
@@ -26,6 +27,7 @@ class CatalogueExercicesTest extends KernelTestCase
         $this->catalogue = static::getContainer()->get(CatalogueExercices::class);
     }
 
+    // Vérifie qu'un exercice wger est importé avec son matériel et ses muscles
     public function testImporterUnExerciceWger(): void
     {
         $exercice = $this->catalogue->importer(ReponsesWger::client()->recuperer(192));
@@ -47,6 +49,7 @@ class CatalogueExercicesTest extends KernelTestCase
         self::assertSame(['Pectoraux' => true, 'Triceps' => false, 'Épaules' => false], $muscles);
     }
 
+    // Vérifie qu'importer deux fois le même exercice ne crée pas de doublon
     public function testUnExerciceNEstImporteQuUneFois(): void
     {
         $exerciceWger = ReponsesWger::client()->recuperer(192);
@@ -56,6 +59,7 @@ class CatalogueExercicesTest extends KernelTestCase
         self::assertSame(1, $this->em->getRepository(Exercice::class)->count([]));
     }
 
+    // Vérifie que deux exercices du même nom ont des adresses (slugs) différentes
     public function testDeuxExercicesDeMemeNomOntDesSlugsDifferents(): void
     {
         $materiel = $this->creerMateriel();
@@ -69,6 +73,7 @@ class CatalogueExercicesTest extends KernelTestCase
         self::assertSame('squat-2', $second->getSlug());
     }
 
+    // Vérifie que modifier les muscles d'un exercice ne crée pas de doublon
     public function testModifierLesMusclesSansDoublon(): void
     {
         $pecs = $this->creerGroupe('Pectoraux', 'pectoraux');
@@ -86,6 +91,7 @@ class CatalogueExercicesTest extends KernelTestCase
         self::assertSame(['Triceps'], $principaux->getValues());
     }
 
+    // Vérifie la création des groupes musculaires et du matériel de base
     public function testInitialiserLeReferentiel(): void
     {
         self::assertSame(23, $this->catalogue->initialiserReferentiel());

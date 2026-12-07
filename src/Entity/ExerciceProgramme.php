@@ -47,6 +47,7 @@ class ExerciceProgramme
     #[ORM\JoinColumn(nullable: false)]
     private ?Exercice $exercice = null;
 
+    // Getters et setters
     public function getId(): ?int
     {
         return $this->id;

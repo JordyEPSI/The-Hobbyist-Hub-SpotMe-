@@ -17,7 +17,7 @@ class WgerClient
 
     private HttpClientInterface $client;
 
-    // Reçoit les services utilisés par la classe (injection de dépendances)
+    // Symfony fournit ici les services dont la classe a besoin (injection de dépendances)
     public function __construct(
         HttpClientInterface $client,
         private readonly CacheInterface $cache,

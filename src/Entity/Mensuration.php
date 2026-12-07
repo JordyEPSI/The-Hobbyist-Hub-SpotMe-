@@ -40,6 +40,7 @@ class Mensuration
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private ?Utilisateur $utilisateur = null;
 
+    // Getters et setters
     public function getId(): ?int
     {
         return $this->id;

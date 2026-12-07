@@ -1,10 +1,8 @@
 framework:
     validation:
-        # Enables validator auto-mapping support.
-        # For instance, basic validation constraints will be inferred from Doctrine's metadata.
-        #auto_mapping:
-        #    App\Entity\: []
+        # Les règles de validation sont écrites sur les entités avec #[Assert\...]
 
+# En test, on ne vérifie pas si le mot de passe a fuité sur Internet
 when@test:
     framework:
         validation:

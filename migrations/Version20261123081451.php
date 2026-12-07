@@ -7,16 +7,16 @@ namespace DoctrineMigrations;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
 
-/**
- * Auto-generated Migration: Please modify to your needs!
- */
+// Slugs et identifiant wger uniques (exercice, matériel, groupe musculaire, programme)
 final class Version20261123081451 extends AbstractMigration
 {
+    // Texte affiché par la commande doctrine:migrations:status
     public function getDescription(): string
     {
         return 'Slugs et identifiant wger uniques (exercice, matériel, groupe musculaire, programme)';
     }
 
+    // Applique les changements sur la base
     public function up(Schema $schema): void
     {
         $this->addSql('CREATE UNIQUE INDEX UNIQ_E418C74D989D9B62 ON exercice (slug)');
@@ -26,6 +26,7 @@ final class Version20261123081451 extends AbstractMigration
         $this->addSql('CREATE UNIQUE INDEX UNIQ_3DDCB9FF989D9B62 ON programme (slug)');
     }
 
+    // Annule les changements (retour à la version précédente)
     public function down(Schema $schema): void
     {
         $this->addSql('DROP INDEX UNIQ_E418C74D989D9B62 ON exercice');

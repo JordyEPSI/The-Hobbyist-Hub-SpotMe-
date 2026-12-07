@@ -42,6 +42,7 @@ class Commentaire
         $this->estMasque = false;
     }
 
+    // Getters et setters
     public function getId(): ?int
     {
         return $this->id;
@@ -107,6 +108,7 @@ class Commentaire
         return $this;
     }
 
+    // Texte affiché quand l'objet est utilisé comme une chaîne (listes déroulantes, back-office)
     public function __toString(): string
     {
         return mb_substr($this->contenu ?? '', 0, 40);

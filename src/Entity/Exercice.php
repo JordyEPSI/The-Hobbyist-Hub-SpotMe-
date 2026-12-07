@@ -74,6 +74,7 @@ class Exercice
     #[ORM\OneToMany(targetEntity: Serie::class, mappedBy: 'exercice', fetch: 'EXTRA_LAZY')]
     private Collection $series;
 
+    // Prépare les listes vides des relations et date la création
     public function __construct()
     {
         $this->ciblers = new ArrayCollection();
@@ -82,6 +83,7 @@ class Exercice
         $this->dateCreation = new \DateTimeImmutable();
     }
 
+    // Getters et setters
     public function getId(): ?int
     {
         return $this->id;
@@ -202,6 +204,7 @@ class Exercice
         return $this->ciblers;
     }
 
+    // Ajoute l'élément et le relie de l'autre côté de la relation
     public function addCibler(Cibler $cibler): static
     {
         if (!$this->ciblers->contains($cibler)) {
@@ -212,6 +215,7 @@ class Exercice
         return $this;
     }
 
+    // Retire l'élément et supprime le lien de l'autre côté
     public function removeCibler(Cibler $cibler): static
     {
         if ($this->ciblers->removeElement($cibler)) {
@@ -231,6 +235,7 @@ class Exercice
         return $this->exerciceProgrammes;
     }
 
+    // Ajoute l'élément et le relie de l'autre côté de la relation
     public function addExerciceProgramme(ExerciceProgramme $exerciceProgramme): static
     {
         if (!$this->exerciceProgrammes->contains($exerciceProgramme)) {
@@ -241,6 +246,7 @@ class Exercice
         return $this;
     }
 
+    // Retire l'élément et supprime le lien de l'autre côté
     public function removeExerciceProgramme(ExerciceProgramme $exerciceProgramme): static
     {
         if ($this->exerciceProgrammes->removeElement($exerciceProgramme)) {
@@ -260,6 +266,7 @@ class Exercice
         return $this->series;
     }
 
+    // Ajoute l'élément et le relie de l'autre côté de la relation
     public function addSeries(Serie $series): static
     {
         if (!$this->series->contains($series)) {
@@ -270,6 +277,7 @@ class Exercice
         return $this;
     }
 
+    // Retire l'élément et supprime le lien de l'autre côté
     public function removeSeries(Serie $series): static
     {
         if ($this->series->removeElement($series)) {
@@ -312,6 +320,7 @@ class Exercice
         return $groupes;
     }
 
+    // Texte affiché quand l'objet est utilisé comme une chaîne (listes déroulantes, back-office)
     public function __toString(): string
     {
         return $this->nom ?? '';

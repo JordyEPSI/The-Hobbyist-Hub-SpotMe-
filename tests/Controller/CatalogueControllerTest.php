@@ -14,12 +14,14 @@ class CatalogueControllerTest extends WebTestCase
 
     private KernelBrowser $client;
 
+    // Avant chaque test : prépare le client et une base vide
     protected function setUp(): void
     {
         $this->client = static::createClient();
         $this->viderLaBase();
     }
 
+    // Vérifie que le catalogue d'exercices s'affiche sans être connecté
     public function testCatalogueVisibleSansCompte(): void
     {
         $this->creerExercice('Développé couché', 'developpe-couche', $this->creerGroupe());
@@ -31,6 +33,7 @@ class CatalogueControllerTest extends WebTestCase
         self::assertSelectorTextContains('.badge-principal', 'Pectoraux');
     }
 
+    // Vérifie que la fiche d'un exercice affiche son nom, son matériel et ses muscles
     public function testFicheExercice(): void
     {
         $exercice = $this->creerExercice('Développé couché', 'developpe-couche', $this->creerGroupe());
@@ -47,6 +50,7 @@ class CatalogueControllerTest extends WebTestCase
         self::assertSelectorTextContains('.description', '<b>lentement</b>');
     }
 
+    // Vérifie qu'un exercice qui n'existe pas renvoie une erreur 404
     public function testFicheExerciceInconnueRenvoie404(): void
     {
         $this->client->request('GET', '/exercices/n-existe-pas');
@@ -54,6 +58,7 @@ class CatalogueControllerTest extends WebTestCase
         self::assertResponseStatusCodeSame(404);
     }
 
+    // Vérifie que la liste des programmes ne montre que les programmes publics
     public function testSeulsLesProgrammesPublicsSontListes(): void
     {
         $auteur = $this->creerUtilisateur('auteur');
@@ -67,6 +72,7 @@ class CatalogueControllerTest extends WebTestCase
         self::assertSelectorTextNotContains('.grille', 'Mon programme secret');
     }
 
+    // Vérifie que la fiche d'un programme affiche ses jours et ses exercices
     public function testFicheProgrammeAvecSesJours(): void
     {
         $programme = $this->creerProgramme($this->creerUtilisateur('auteur'), 'PPL', 'ppl', true);
@@ -86,6 +92,7 @@ class CatalogueControllerTest extends WebTestCase
         self::assertSelectorTextContains('.jour', '8-10');
     }
 
+    // Vérifie qu'un programme privé n'est visible que par son auteur
     public function testProgrammePriveReserveASonAuteur(): void
     {
         $auteur = $this->creerUtilisateur('auteur');
@@ -103,6 +110,7 @@ class CatalogueControllerTest extends WebTestCase
         self::assertResponseIsSuccessful();
     }
 
+    // Vérifie la recherche par nom et les filtres par muscle et matériel
     public function testRechercheEtFiltresDuCatalogue(): void
     {
         $pecs = $this->creerGroupe('Pectoraux', 'pectoraux');

@@ -31,6 +31,7 @@ class Noter
     #[Assert\NotNull]
     private ?\DateTimeImmutable $dateNote = null;
 
+    // Getters et setters
     public function getUtilisateur(): ?Utilisateur
     {
         return $this->utilisateur;

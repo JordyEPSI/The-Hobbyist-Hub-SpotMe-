@@ -11,6 +11,7 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class NoterRepository extends ServiceEntityRepository
 {
+    // Indique à Doctrine que ce repository gère l'entité Noter
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Noter::class);

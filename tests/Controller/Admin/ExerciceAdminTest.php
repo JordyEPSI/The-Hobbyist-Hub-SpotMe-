@@ -17,22 +17,26 @@ class ExerciceAdminTest extends WebTestCase
 
     private KernelBrowser $client;
 
+    // Avant chaque test : prépare le client et une base vide
     protected function setUp(): void
     {
         $this->client = static::createClient();
         $this->viderLaBase();
     }
 
+    // Connecte un administrateur créé pour le test
     private function connecterAdmin(): void
     {
         $this->client->loginUser($this->creerUtilisateur('admin', true));
     }
 
+    // Retourne l'identifiant du groupe musculaire, tel qu'il apparaît dans le formulaire
     private function idGroupe(string $slug): string
     {
         return (string) $this->em->getRepository(GroupeMusculaire::class)->findOneBy(['slug' => $slug])->getId();
     }
 
+    // Vérifie qu'un visiteur ou un membre ne peut pas ouvrir la gestion des exercices
     public function testReserveAuxAdministrateurs(): void
     {
         $this->client->loginUser($this->creerUtilisateur('membre'));
@@ -43,6 +47,7 @@ class ExerciceAdminTest extends WebTestCase
         }
     }
 
+    // Vérifie qu'un admin peut créer un exercice puis le modifier
     public function testCreerPuisModifierUnExercice(): void
     {
         $this->connecterAdmin();
@@ -76,6 +81,7 @@ class ExerciceAdminTest extends WebTestCase
         self::assertCount(1, $exercice->getCiblers());
     }
 
+    // Vérifie qu'un exercice doit avoir au moins un muscle principal
     public function testUnExerciceSansMusclePrincipalEstRefuse(): void
     {
         $this->connecterAdmin();
@@ -90,6 +96,7 @@ class ExerciceAdminTest extends WebTestCase
         self::assertSelectorTextContains('body', 'Choisis au moins un muscle principal.');
     }
 
+    // Vérifie qu'un exercice qui ne sert nulle part peut être supprimé
     public function testSupprimerUnExerciceInutilise(): void
     {
         $this->connecterAdmin();
@@ -103,6 +110,7 @@ class ExerciceAdminTest extends WebTestCase
         self::assertNull($this->em->find(Exercice::class, $exercice->getId()));
     }
 
+    // Vérifie qu'on ne peut pas supprimer un exercice déjà utilisé dans une séance
     public function testUnExerciceUtiliseDansUneSeanceNEstPasSupprime(): void
     {
         $exercice = $this->creerExercice('Dips', 'dips');
@@ -118,6 +126,7 @@ class ExerciceAdminTest extends WebTestCase
         self::assertNotNull($this->em->find(Exercice::class, $exercice->getId()));
     }
 
+    // Vérifie la recherche sur wger puis l'import des exercices cochés
     public function testRechercherEtImporterDepuisWger(): void
     {
         // Faux client wger (pas de réseau) ; le noyau ne doit pas redémarrer entre deux requêtes pour le garder
@@ -142,6 +151,7 @@ class ExerciceAdminTest extends WebTestCase
         self::assertNotNull($this->em->getRepository(Exercice::class)->findOneBy(['idWger' => 192]));
     }
 
+    // Vérifie que l'import wger est refusé sans jeton CSRF
     public function testImportWgerSansJetonCsrfRefuse(): void
     {
         // Faux client wger (pas de réseau) ; le noyau ne doit pas redémarrer entre deux requêtes pour le garder

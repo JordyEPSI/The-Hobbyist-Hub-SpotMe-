@@ -1,3 +1,4 @@
+{# Mise en page commune du Back-Office : menu à gauche, contenu à droite #}
 {% extends 'base.html.twig' %}
 
 {% block body %}
@@ -5,6 +6,7 @@
         <nav class="admin-menu" aria-label="Back-Office">
             <p class="admin-titre">Back-Office</p>
             {% set route = app.request.attributes.get('_route') %}
+            {# Liens du menu ; le lien de la section ouverte est mis en avant #}
             {% for lien in [
                 {route: 'admin_tableau_de_bord', libelle: 'Tableau de bord', prefixe: 'admin_tableau'},
                 {route: 'admin_exercice_liste', libelle: 'Exercices', prefixe: 'admin_exercice'},

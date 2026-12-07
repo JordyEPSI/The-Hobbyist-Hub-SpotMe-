@@ -1,6 +1,5 @@
 doctrine_migrations:
     migrations_paths:
-        # namespace is arbitrary but should be different from App\Migrations
-        # as migrations classes should NOT be autoloaded
+        # Les migrations de la base sont rangées dans le dossier migrations/
         'DoctrineMigrations': '%kernel.project_dir%/migrations'
     enable_profiler: false

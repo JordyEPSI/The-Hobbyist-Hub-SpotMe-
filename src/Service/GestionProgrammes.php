@@ -16,7 +16,7 @@ class GestionProgrammes
     public const MAX_JOURS = 7;
     public const MAX_EXERCICES_PAR_JOUR = 15;
 
-    // Reçoit les services utilisés par la classe (injection de dépendances)
+    // Symfony fournit ici les services dont la classe a besoin (injection de dépendances)
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly ProgrammeRepository $programmes,

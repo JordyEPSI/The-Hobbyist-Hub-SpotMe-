@@ -50,11 +50,13 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private ?\DateTimeImmutable $dateInscription = null;
 
+    // Un nouveau compte est daté de maintenant
     public function __construct()
     {
         $this->dateInscription = new \DateTimeImmutable();
     }
 
+    // Getters et setters
     public function getId(): ?int
     {
         return $this->id;
@@ -65,6 +67,7 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->email;
     }
 
+    // Enregistre l'email en minuscules et sans espaces autour
     public function setEmail(string $email): static
     {
         $this->email = mb_strtolower(trim($email));
@@ -72,11 +75,13 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
+    // Retourne l'identifiant de connexion (l'email)
     public function getUserIdentifier(): string
     {
         return (string) $this->email;
     }
 
+    // Retourne les rôles du compte : tout le monde a au moins ROLE_USER
     /** @return list<string> */
     public function getRoles(): array
     {
@@ -86,6 +91,7 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
         return array_values(array_unique($roles));
     }
 
+    // Modifie la liste des rôles
     /** @param list<string> $roles */
     public function setRoles(array $roles): static
     {
@@ -112,11 +118,13 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
         return in_array('ROLE_ADMIN', $this->roles, true);
     }
 
+    // Retourne le mot de passe haché (utilisé par Symfony à la connexion)
     public function getPassword(): ?string
     {
         return $this->motDePasse;
     }
 
+    // Enregistre le mot de passe déjà haché (jamais en clair)
     public function setMotDePasse(string $motDePasseHache): static
     {
         $this->motDePasse = $motDePasseHache;
@@ -129,6 +137,7 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->pseudo;
     }
 
+    // Enregistre le pseudo sans espaces autour
     public function setPseudo(string $pseudo): static
     {
         $this->pseudo = trim($pseudo);

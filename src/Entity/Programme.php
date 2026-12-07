@@ -88,6 +88,7 @@ class Programme
     #[ORM\OrderBy(['dateCreation' => 'DESC'])]
     private Collection $commentaires;
 
+    // Un nouveau programme est public par défaut et daté de maintenant
     public function __construct()
     {
         $this->favorisUtilisateurs = new ArrayCollection();
@@ -98,6 +99,7 @@ class Programme
         $this->dateCreation = new \DateTimeImmutable();
     }
 
+    // Getters et setters
     public function getId(): ?int
     {
         return $this->id;
@@ -230,6 +232,7 @@ class Programme
         return $this->favorisUtilisateurs;
     }
 
+    // Ajoute l'élément et le relie de l'autre côté de la relation
     public function addFavorisUtilisateur(Utilisateur $favorisUtilisateur): static
     {
         if (!$this->favorisUtilisateurs->contains($favorisUtilisateur)) {
@@ -239,6 +242,7 @@ class Programme
         return $this;
     }
 
+    // Retire l'élément et supprime le lien de l'autre côté
     public function removeFavorisUtilisateur(Utilisateur $favorisUtilisateur): static
     {
         $this->favorisUtilisateurs->removeElement($favorisUtilisateur);
@@ -254,6 +258,7 @@ class Programme
         return $this->jourProgrammes;
     }
 
+    // Ajoute l'élément et le relie de l'autre côté de la relation
     public function addJourProgramme(JourProgramme $jourProgramme): static
     {
         if (!$this->jourProgrammes->contains($jourProgramme)) {
@@ -264,6 +269,7 @@ class Programme
         return $this;
     }
 
+    // Retire l'élément et supprime le lien de l'autre côté
     public function removeJourProgramme(JourProgramme $jourProgramme): static
     {
         if ($this->jourProgrammes->removeElement($jourProgramme)) {
@@ -283,6 +289,7 @@ class Programme
         return $this->notes;
     }
 
+    // Ajoute l'élément et le relie de l'autre côté de la relation
     public function addNote(Noter $note): static
     {
         if (!$this->notes->contains($note)) {
@@ -293,6 +300,7 @@ class Programme
         return $this;
     }
 
+    // Retire l'élément et supprime le lien de l'autre côté
     public function removeNote(Noter $note): static
     {
         if ($this->notes->removeElement($note)) {
@@ -312,6 +320,7 @@ class Programme
         return $this->commentaires;
     }
 
+    // Ajoute l'élément et le relie de l'autre côté de la relation
     public function addCommentaire(Commentaire $commentaire): static
     {
         if (!$this->commentaires->contains($commentaire)) {
@@ -322,6 +331,7 @@ class Programme
         return $this;
     }
 
+    // Retire l'élément et supprime le lien de l'autre côté
     public function removeCommentaire(Commentaire $commentaire): static
     {
         if ($this->commentaires->removeElement($commentaire)) {
@@ -348,6 +358,7 @@ class Programme
         return round($total / count($this->notes), 1);
     }
 
+    // Texte affiché quand l'objet est utilisé comme une chaîne (listes déroulantes, back-office)
     public function __toString(): string
     {
         return $this->titre ?? '';

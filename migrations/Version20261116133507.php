@@ -7,19 +7,18 @@ namespace DoctrineMigrations;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
 
-/**
- * Auto-generated Migration: Please modify to your needs!
- */
+// Création de toutes les tables de SpotMe
 final class Version20261116133507 extends AbstractMigration
 {
+    // Texte affiché par la commande doctrine:migrations:status
     public function getDescription(): string
     {
         return '';
     }
 
+    // Applique les changements sur la base
     public function up(Schema $schema): void
     {
-        // this up() migration is auto-generated, please modify it to your needs
         $this->addSql('CREATE TABLE cibler (id INT AUTO_INCREMENT NOT NULL, est_principal TINYINT NOT NULL, exercice_id INT NOT NULL, groupe_musculaire_id INT NOT NULL, INDEX IDX_DDE34B5589D40298 (exercice_id), INDEX IDX_DDE34B551287564D (groupe_musculaire_id), PRIMARY KEY (id)) DEFAULT CHARACTER SET utf8mb4');
         $this->addSql('CREATE TABLE commentaire (id INT AUTO_INCREMENT NOT NULL, contenu LONGTEXT NOT NULL, date_creation DATETIME NOT NULL, est_masque TINYINT NOT NULL, utilisateur_id INT NOT NULL, programme_id INT NOT NULL, INDEX IDX_67F068BCFB88E14F (utilisateur_id), INDEX IDX_67F068BC62BB7AEE (programme_id), PRIMARY KEY (id)) DEFAULT CHARACTER SET utf8mb4');
         $this->addSql('CREATE TABLE exercice (id INT AUTO_INCREMENT NOT NULL, nom VARCHAR(100) NOT NULL, slug VARCHAR(120) NOT NULL, description LONGTEXT DEFAULT NULL, image VARCHAR(255) DEFAULT NULL, difficulte VARCHAR(30) DEFAULT NULL, id_wger INT DEFAULT NULL, date_creation DATETIME NOT NULL, PRIMARY KEY (id)) DEFAULT CHARACTER SET utf8mb4');
@@ -57,9 +56,9 @@ final class Version20261116133507 extends AbstractMigration
         $this->addSql('ALTER TABLE serie ADD CONSTRAINT FK_AA3A933489D40298 FOREIGN KEY (exercice_id) REFERENCES exercice (id)');
     }
 
+    // Annule les changements (retour à la version précédente)
     public function down(Schema $schema): void
     {
-        // this down() migration is auto-generated, please modify it to your needs
         $this->addSql('ALTER TABLE cibler DROP FOREIGN KEY FK_DDE34B5589D40298');
         $this->addSql('ALTER TABLE cibler DROP FOREIGN KEY FK_DDE34B551287564D');
         $this->addSql('ALTER TABLE commentaire DROP FOREIGN KEY FK_67F068BCFB88E14F');

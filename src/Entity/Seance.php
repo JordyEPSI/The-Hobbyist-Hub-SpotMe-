@@ -59,11 +59,13 @@ class Seance
     #[Assert\Count(min: 1, max: 50, minMessage: 'Ajoute au moins une série.', maxMessage: '50 séries maximum par séance.')]
     private Collection $series;
 
+    // Prépare les listes vides des relations
     public function __construct()
     {
         $this->series = new ArrayCollection();
     }
 
+    // Getters et setters
     public function getId(): ?int
     {
         return $this->id;
@@ -160,6 +162,7 @@ class Seance
         return $this->series;
     }
 
+    // Ajoute l'élément et le relie de l'autre côté de la relation
     public function addSeries(Serie $series): static
     {
         if (!$this->series->contains($series)) {
@@ -170,6 +173,7 @@ class Seance
         return $this;
     }
 
+    // Retire l'élément et supprime le lien de l'autre côté
     public function removeSeries(Serie $series): static
     {
         if ($this->series->removeElement($series)) {
@@ -225,6 +229,7 @@ class Seance
         return $volume;
     }
 
+    // Texte affiché quand l'objet est utilisé comme une chaîne (listes déroulantes, back-office)
     public function __toString(): string
     {
         return $this->dateSeance ? $this->dateSeance->format('d/m/Y') : '';

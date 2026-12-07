@@ -1,10 +1,11 @@
 framework:
     asset_mapper:
-        # The paths to make available to the asset mapper.
+        # Dossiers dont les fichiers CSS et JS sont servis au navigateur
         paths:
             - assets/
         missing_import_mode: strict
 
+# En production, un import JS manquant donne un simple avertissement
 when@prod:
     framework:
         asset_mapper:

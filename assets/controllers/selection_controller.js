@@ -4,6 +4,7 @@ import { Controller } from '@hotwired/stimulus';
 export default class extends Controller {
     static targets = ['case', 'compteur'];
 
+    // Affiche le compteur dès le chargement de la page
     connect() {
         this.compter();
     }

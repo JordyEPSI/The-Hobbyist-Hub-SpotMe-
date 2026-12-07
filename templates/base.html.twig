@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+{# Mise en page commune à toutes les pages : en-tête, menu, messages et pied de page #}
 <html lang="fr">
     <head>
         <meta charset="UTF-8">
@@ -7,6 +8,7 @@
         <meta name="description" content="{% block description %}SpotMe, la plateforme communautaire de musculation : programmes, séances et suivi de progression.{% endblock %}">
         <meta name="robots" content="index, follow">
         <meta name="theme-color" content="#111827">
+        {# Aperçu du lien quand il est partagé sur un réseau social #}
         <meta property="og:site_name" content="SpotMe">
         <meta property="og:title" content="{{ block('title') }} · SpotMe">
         <meta property="og:description" content="{{ block('description') }}">
@@ -20,11 +22,13 @@
         {% endblock %}
     </head>
     <body>
+        {# Lien caché qui permet aux utilisateurs du clavier d'aller directement au contenu #}
         <a class="lien-evitement" href="#contenu-principal">Aller au contenu principal</a>
 
         <header class="entete">
             <a class="logo" href="{{ path('app_accueil') }}">SpotMe</a>
             <nav class="nav" aria-label="Navigation principale">
+                {# La route courante sert à mettre en avant le lien de la page affichée #}
                 {% set route = app.request.attributes.get('_route') ?? '' %}
                 <a href="{{ path('app_exercice_liste') }}" {% if route starts with 'app_exercice' %}aria-current="page"{% endif %}>Exercices</a>
                 <a href="{{ path('app_programme_liste') }}" {% if route == 'app_programme_liste' or route == 'app_programme_fiche' %}aria-current="page"{% endif %}>Programmes</a>
@@ -36,6 +40,7 @@
                         <a href="{{ path('admin_tableau_de_bord') }}">Administration</a>
                     {% endif %}
                     <span class="nav-pseudo">{{ app.user.pseudo }}</span>
+                    {# Déconnexion par un formulaire POST avec jeton CSRF, pas par un simple lien #}
                     <form method="post" action="{{ path('app_deconnexion') }}" class="form-deconnexion">
                         <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('logout') }}">
                         <button type="submit" class="lien-bouton">Déconnexion</button>
@@ -48,6 +53,7 @@
         </header>
 
         <main id="contenu-principal" class="contenu" tabindex="-1">
+            {# Messages de confirmation ou d'erreur après une action #}
             {% for type, messages in app.flashes %}
                 {% for message in messages %}
                     <div class="flash flash-{{ type }}" role="status">{{ message }}</div>

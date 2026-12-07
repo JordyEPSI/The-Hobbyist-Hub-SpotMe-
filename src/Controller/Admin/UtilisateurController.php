@@ -62,7 +62,7 @@ class UtilisateurController extends AbstractController
             return $this->redirectToRoute('admin_utilisateur_liste');
         }
 
-        // Un admin ne peut pas se retirer ses propres droits (évite de se bloquer hors du Back-Office).
+        // Un admin ne peut pas se retirer ses propres droits (évite de se bloquer hors du Back-Office)
         if ($utilisateur === $this->getUser()) {
             $this->addFlash('erreur', 'Tu ne peux pas modifier ton propre rôle.');
 

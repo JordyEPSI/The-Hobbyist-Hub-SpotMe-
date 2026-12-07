@@ -78,8 +78,7 @@ php bin/phpunit
 - `php bin/console asset-map:compile`
 - `php bin/console doctrine:migrations:migrate`
 
-## Éco-conception, Accessibilité et SEO
+## Accessibilité et SEO
 
-- **Éco-conception & Performances** : conversion automatique des visuels d'exercices en **WebP allégé** (pp:images:copier), dimensions explicites (width="400" height="400") pour éviter le décalage de mise en page (CLS), chargement différé (loading="lazy") et décodage asynchrone (decoding="async"), AssetMapper Symfony sans bundler lourd.
-- **Accessibilité (RGAA / WCAG)** : attribut lang="fr", lien d'évitement clavier (Aller au contenu principal), navigation sémantique (ria-label, ria-current="page"), alertes dynamiques (ole="status"), textes alternatifs descriptifs sur les démonstrations.
-- **SEO** : balises <title> et <meta name="description"> dynamiques par vue, métadonnées Open Graph et fichier public/robots.txt excluant /admin.
+- **Accessibilité (RGAA / WCAG)** : attribut `lang="fr"`, lien d'évitement clavier (Aller au contenu principal), navigation sémantique (`aria-label`, `aria-current="page"`), messages dynamiques (`role="status"`), textes alternatifs descriptifs sur les démonstrations.
+- **SEO** : balises `<title>` et `<meta name="description">` dynamiques par page, métadonnées Open Graph et fichier `public/robots.txt` excluant `/admin`.

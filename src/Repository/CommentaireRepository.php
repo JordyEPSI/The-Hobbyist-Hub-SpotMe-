@@ -12,6 +12,7 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class CommentaireRepository extends ServiceEntityRepository
 {
+    // Indique à Doctrine que ce repository gère l'entité Commentaire
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Commentaire::class);

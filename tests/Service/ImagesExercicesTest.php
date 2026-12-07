@@ -13,11 +13,13 @@ class ImagesExercicesTest extends TestCase
 {
     private string $dossier;
 
+    // Avant chaque test : choisit le dossier temporaire où les images sont copiées
     protected function setUp(): void
     {
         $this->dossier = sys_get_temp_dir().'/spotme-tests-images';
     }
 
+    // Crée un exercice en mémoire avec l'image donnée
     private function exercice(?string $image): Exercice
     {
         $exercice = new Exercice();
@@ -27,6 +29,7 @@ class ImagesExercicesTest extends TestCase
         return $exercice;
     }
 
+    // Vérifie qu'une image distante est copiée, réduite et convertie en WebP
     public function testImageCopieeReduiteEtConvertieEnWebp(): void
     {
         $exercice = $this->exercice('https://wger.de/media/squat.png');
@@ -42,6 +45,7 @@ class ImagesExercicesTest extends TestCase
         self::assertLessThan(strlen(ReponsesWger::imagePng()), filesize($fichier), 'Plus léger que l\'original');
     }
 
+    // Vérifie qu'une image déjà locale ou absente n'est pas modifiée
     public function testImageDejaLocaleOuAbsenteNonTouchee(): void
     {
         $images = ReponsesWger::images($this->dossier);
@@ -53,6 +57,7 @@ class ImagesExercicesTest extends TestCase
         self::assertFalse($images->copierEnLocal($this->exercice(null)));
     }
 
+    // Vérifie que l'adresse d'origine est gardée si le téléchargement échoue
     public function testEchecDeTelechargementGardeLImageDistante(): void
     {
         $images = new ImagesExercices(new MockHttpClient(new MockResponse('', ['http_code' => 404])), $this->dossier);
@@ -62,6 +67,7 @@ class ImagesExercicesTest extends TestCase
         self::assertSame('https://wger.de/media/absente.png', $exercice->getImage());
     }
 
+    // Vérifie qu'un fichier qui n'est pas une image est ignoré
     public function testFichierQuiNEstPasUneImage(): void
     {
         $images = new ImagesExercices(new MockHttpClient(new MockResponse('<html>pas une image</html>')), $this->dossier);

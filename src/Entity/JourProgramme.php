@@ -42,12 +42,14 @@ class JourProgramme
     #[ORM\OneToMany(targetEntity: Seance::class, mappedBy: 'jourProgramme')]
     private Collection $seances;
 
+    // Prépare les listes vides des relations
     public function __construct()
     {
         $this->exerciceProgrammes = new ArrayCollection();
         $this->seances = new ArrayCollection();
     }
 
+    // Getters et setters
     public function getId(): ?int
     {
         return $this->id;
@@ -97,6 +99,7 @@ class JourProgramme
         return $this->exerciceProgrammes;
     }
 
+    // Ajoute l'élément et le relie de l'autre côté de la relation
     public function addExerciceProgramme(ExerciceProgramme $exerciceProgramme): static
     {
         if (!$this->exerciceProgrammes->contains($exerciceProgramme)) {
@@ -107,6 +110,7 @@ class JourProgramme
         return $this;
     }
 
+    // Retire l'élément et supprime le lien de l'autre côté
     public function removeExerciceProgramme(ExerciceProgramme $exerciceProgramme): static
     {
         if ($this->exerciceProgrammes->removeElement($exerciceProgramme)) {
@@ -126,6 +130,7 @@ class JourProgramme
         return $this->seances;
     }
 
+    // Ajoute l'élément et le relie de l'autre côté de la relation
     public function addSeance(Seance $seance): static
     {
         if (!$this->seances->contains($seance)) {
@@ -136,6 +141,7 @@ class JourProgramme
         return $this;
     }
 
+    // Retire l'élément et supprime le lien de l'autre côté
     public function removeSeance(Seance $seance): static
     {
         if ($this->seances->removeElement($seance)) {
@@ -147,6 +153,7 @@ class JourProgramme
         return $this;
     }
 
+    // Texte affiché quand l'objet est utilisé comme une chaîne (listes déroulantes, back-office)
     public function __toString(): string
     {
         return $this->nom ?? '';

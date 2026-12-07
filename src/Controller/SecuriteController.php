@@ -32,7 +32,7 @@ class SecuriteController extends AbstractController
     #[Route('/deconnexion', name: 'app_deconnexion', methods: ['POST'])]
     public function deconnexion(): never
     {
-        // Intercepté par le pare-feu (voir config/packages/security.yaml).
+        // Intercepté par le pare-feu (voir config/packages/security.yaml)
         throw new \LogicException('Cette méthode est interceptée par la clé logout du pare-feu.');
     }
 

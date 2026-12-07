@@ -38,11 +38,13 @@ class GroupeMusculaire
     #[ORM\OneToMany(targetEntity: Cibler::class, mappedBy: 'groupeMusculaire', orphanRemoval: true)]
     private Collection $ciblers;
 
+    // Prépare les listes vides des relations
     public function __construct()
     {
         $this->ciblers = new ArrayCollection();
     }
 
+    // Getters et setters
     public function getId(): ?int
     {
         return $this->id;
@@ -92,6 +94,7 @@ class GroupeMusculaire
         return $this->ciblers;
     }
 
+    // Ajoute l'élément et le relie de l'autre côté de la relation
     public function addCibler(Cibler $cibler): static
     {
         if (!$this->ciblers->contains($cibler)) {
@@ -102,6 +105,7 @@ class GroupeMusculaire
         return $this;
     }
 
+    // Retire l'élément et supprime le lien de l'autre côté
     public function removeCibler(Cibler $cibler): static
     {
         if ($this->ciblers->removeElement($cibler)) {
@@ -113,6 +117,7 @@ class GroupeMusculaire
         return $this;
     }
 
+    // Texte affiché quand l'objet est utilisé comme une chaîne (listes déroulantes, back-office)
     public function __toString(): string
     {
         return $this->nom ?? '';

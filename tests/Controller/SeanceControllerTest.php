@@ -18,6 +18,7 @@ class SeanceControllerTest extends WebTestCase
     private Exercice $developpe;
     private Exercice $squat;
 
+    // Avant chaque test : base vide, un membre et deux exercices
     protected function setUp(): void
     {
         $this->client = static::createClient();
@@ -28,6 +29,7 @@ class SeanceControllerTest extends WebTestCase
         $this->squat = $this->creerExercice('Squat', 'squat');
     }
 
+    // Remplit et envoie le formulaire de séance avec les séries données
     private function soumettreSeance(string $url, array $series): void
     {
         $crawler = $this->client->request('GET', $url);
@@ -42,6 +44,7 @@ class SeanceControllerTest extends WebTestCase
         $this->client->request('POST', $form->getUri(), $valeurs);
     }
 
+    // Vérifie que le journal et la progression demandent d'être connecté
     public function testJournalReserveAuxMembres(): void
     {
         $this->client->request('GET', '/seances');
@@ -51,6 +54,7 @@ class SeanceControllerTest extends WebTestCase
         self::assertResponseRedirects('/connexion');
     }
 
+    // Vérifie qu'on peut enregistrer une séance avec plusieurs séries
     public function testCreerUneSeanceAvecPlusieursSeries(): void
     {
         $this->client->loginUser($this->membre);
@@ -76,6 +80,7 @@ class SeanceControllerTest extends WebTestCase
         self::assertSame(1600.0, $seance->getVolumeTotal());
     }
 
+    // Vérifie qu'une séance sans aucune série est refusée
     public function testSeanceSansSerieRefusee(): void
     {
         $this->client->loginUser($this->membre);
@@ -86,6 +91,7 @@ class SeanceControllerTest extends WebTestCase
         self::assertSelectorTextContains('body', 'Ajoute au moins une série.');
     }
 
+    // Vérifie qu'une série avec des valeurs invalides est refusée
     public function testSerieInvalideRefusee(): void
     {
         $this->client->loginUser($this->membre);
@@ -98,6 +104,7 @@ class SeanceControllerTest extends WebTestCase
         self::assertSame(0, $this->em->getRepository(Seance::class)->count([]));
     }
 
+    // Vérifie que modifier une séance remplace bien ses anciennes séries
     public function testModifierUneSeanceRemplaceLesSeries(): void
     {
         $seance = $this->creerSeance($this->membre, $this->developpe, '2026-11-18', [[10, '60'], [10, '60']]);
@@ -114,6 +121,7 @@ class SeanceControllerTest extends WebTestCase
         self::assertSame('Squat', $seance->getSeries()->first()->getExercice()->getNom());
     }
 
+    // Vérifie qu'un membre ne peut pas voir les séances d'un autre
     public function testUnMembreNeVoitPasLesSeancesDUnAutre(): void
     {
         $seance = $this->creerSeance($this->membre, $this->developpe, '2026-11-18', [[10, '60']]);
@@ -129,6 +137,7 @@ class SeanceControllerTest extends WebTestCase
         self::assertSelectorTextContains('.vide', 'Ton journal est vide');
     }
 
+    // Vérifie qu'un membre peut supprimer une de ses séances
     public function testSupprimerUneSeance(): void
     {
         $seance = $this->creerSeance($this->membre, $this->developpe, '2026-11-18', [[10, '60']]);
@@ -141,6 +150,7 @@ class SeanceControllerTest extends WebTestCase
         self::assertSame(0, $this->em->getRepository(Seance::class)->count([]));
     }
 
+    // Vérifie les données JSON utilisées par les graphiques de progression
     public function testDonneesDeProgressionEnJson(): void
     {
         $this->creerSeance($this->membre, $this->developpe, '2026-11-10', [[10, '60'], [8, '65']]);
@@ -163,6 +173,7 @@ class SeanceControllerTest extends WebTestCase
         self::assertEquals(70, $donnees['points'][1]['chargeMax']);
     }
 
+    // Vérifie que la page Progression propose les exercices déjà pratiqués
     public function testPageProgressionListeLesExercicesPratiques(): void
     {
         $this->creerSeance($this->membre, $this->squat, '2026-11-10', [[5, '100']]);
@@ -176,6 +187,7 @@ class SeanceControllerTest extends WebTestCase
         self::assertSelectorTextNotContains('#choix-exercice', 'Développé couché');
     }
 
+    // Vérifie qu'une séance de plus de 50 séries est refusée
     public function testPlusDe50SeriesRefusees(): void
     {
         $this->client->loginUser($this->membre);

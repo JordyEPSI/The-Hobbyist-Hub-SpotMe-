@@ -1,5 +1,5 @@
 security:
-    # https://symfony.com/doc/current/security.html#registering-the-user-hashing-passwords
+    # Les mots de passe sont hachés avec l'algorithme recommandé par Symfony
     password_hashers:
         Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
 
@@ -16,9 +16,10 @@ security:
 
     firewalls:
         dev:
-            # Ensure dev tools and static assets are always allowed
+            # La barre de débogage et les fichiers CSS/JS ne sont pas protégés
             pattern: ^/(_profiler(/|$)|(_wdt|assets|build)/)
             security: false
+        # Pare-feu du site : connexion par formulaire, déconnexion et « se souvenir de moi »
         main:
             lazy: true
             provider: utilisateurs
@@ -39,17 +40,16 @@ security:
             login_throttling:
                 max_attempts: 5 # bloque après 5 essais ratés par minute
 
-    # Note: Only the *first* matching rule is applied
+    # Seuls les administrateurs ont accès au Back-Office
     access_control:
         - { path: ^/admin, roles: ROLE_ADMIN }
 
 when@test:
     security:
         password_hashers:
-            # Password hashers are resource-intensive by design to ensure security.
-            # In tests, it's safe to reduce their cost to improve performance.
+            # En test, le hachage est allégé pour que les tests aillent plus vite
             Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface:
                 algorithm: auto
-                cost: 4 # Lowest possible value for bcrypt
-                time_cost: 3 # Lowest possible value for argon
-                memory_cost: 10 # Lowest possible value for argon
+                cost: 4 # valeur minimale pour bcrypt
+                time_cost: 3 # valeur minimale pour argon
+                memory_cost: 10 # valeur minimale pour argon

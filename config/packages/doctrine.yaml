@@ -2,11 +2,10 @@ doctrine:
     dbal:
         url: '%env(resolve:DATABASE_URL)%'
 
-        # IMPORTANT: You MUST configure your server version,
-        # either here or in the DATABASE_URL env var (see .env file)
-        #server_version: '16'
+        # La version du serveur MySQL est donnée dans DATABASE_URL (fichier .env)
 
         profiling_collect_backtrace: '%kernel.debug%'
+    # Les entités sont lues depuis src/Entity grâce aux attributs PHP
     orm:
         validate_xml_mapping: true
         naming_strategy: doctrine.orm.naming_strategy.underscore
@@ -23,9 +22,10 @@ doctrine:
 when@test:
     doctrine:
         dbal:
-            # "TEST_TOKEN" is typically set by ParaTest
+            # Les tests utilisent une base séparée, suffixée par _test
             dbname_suffix: '_test%env(default::TEST_TOKEN)%'
 
+# En production, les requêtes et résultats Doctrine sont mis en cache
 when@prod:
     doctrine:
         orm:

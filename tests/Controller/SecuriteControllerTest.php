@@ -18,6 +18,7 @@ class SecuriteControllerTest extends WebTestCase
     private KernelBrowser $client;
     private EntityManagerInterface $em;
 
+    // Avant chaque test : prépare le client et supprime tous les comptes
     protected function setUp(): void
     {
         $this->client = static::createClient();
@@ -27,6 +28,7 @@ class SecuriteControllerTest extends WebTestCase
         $this->em->createQuery('DELETE FROM '.Utilisateur::class)->execute();
     }
 
+    // Crée un compte avec un mot de passe haché
     private function creerUtilisateur(string $email, string $pseudo, bool $admin = false): Utilisateur
     {
         $hasher = static::getContainer()->get(UserPasswordHasherInterface::class);
@@ -43,6 +45,7 @@ class SecuriteControllerTest extends WebTestCase
         return $utilisateur;
     }
 
+    // Vérifie que la page de connexion s'affiche
     public function testPageConnexionAccessible(): void
     {
         $this->client->request('GET', '/connexion');
@@ -51,6 +54,7 @@ class SecuriteControllerTest extends WebTestCase
         self::assertSelectorTextContains('h1', 'Connexion');
     }
 
+    // Vérifie que l'inscription crée un compte avec un mot de passe haché
     public function testInscriptionCreeUnCompteAvecMotDePasseHache(): void
     {
         $this->client->request('GET', '/inscription');
@@ -70,6 +74,7 @@ class SecuriteControllerTest extends WebTestCase
         self::assertSame(['ROLE_USER'], $utilisateur->getRoles());
     }
 
+    // Vérifie qu'on ne peut pas s'inscrire avec un email déjà utilisé
     public function testInscriptionRefuseUnEmailDejaUtilise(): void
     {
         $this->creerUtilisateur('deja@exemple.fr', 'deja');
@@ -86,6 +91,7 @@ class SecuriteControllerTest extends WebTestCase
         self::assertSelectorTextContains('body', 'Un compte existe déjà avec cet email.');
     }
 
+    // Vérifie que les deux mots de passe doivent être identiques
     public function testInscriptionRefuseDesMotsDePasseDifferents(): void
     {
         $this->client->request('GET', '/inscription');
@@ -100,6 +106,7 @@ class SecuriteControllerTest extends WebTestCase
         self::assertSelectorTextContains('body', 'Les deux mots de passe ne correspondent pas.');
     }
 
+    // Vérifie qu'on peut se connecter avec le formulaire
     public function testConnexionAvecLeFormulaire(): void
     {
         $this->creerUtilisateur('membre@exemple.fr', 'membre');
@@ -115,6 +122,7 @@ class SecuriteControllerTest extends WebTestCase
         self::assertSelectorTextContains('.nav-pseudo', 'membre');
     }
 
+    // Vérifie qu'un mauvais mot de passe est refusé
     public function testConnexionRefuseUnMauvaisMotDePasse(): void
     {
         $this->creerUtilisateur('membre@exemple.fr', 'membre');
@@ -130,6 +138,7 @@ class SecuriteControllerTest extends WebTestCase
         self::assertSelectorExists('.flash-erreur');
     }
 
+    // Vérifie qu'un visiteur qui ouvre le back-office est renvoyé vers la connexion
     public function testAdminRedirigeUnVisiteurVersLaConnexion(): void
     {
         $this->client->request('GET', '/admin');
@@ -137,6 +146,7 @@ class SecuriteControllerTest extends WebTestCase
         self::assertResponseRedirects('/connexion');
     }
 
+    // Vérifie qu'un simple membre n'a pas accès au back-office
     public function testAdminInterditAUnMembre(): void
     {
         $this->client->loginUser($this->creerUtilisateur('membre@exemple.fr', 'membre'));
@@ -145,6 +155,7 @@ class SecuriteControllerTest extends WebTestCase
         self::assertResponseStatusCodeSame(403);
     }
 
+    // Vérifie qu'un administrateur accède au back-office
     public function testAdminAccessibleAUnAdministrateur(): void
     {
         $this->client->loginUser($this->creerUtilisateur('admin@exemple.fr', 'admin', true));
@@ -157,6 +168,7 @@ class SecuriteControllerTest extends WebTestCase
         self::assertSelectorTextContains('table', 'admin@exemple.fr');
     }
 
+    // Vérifie qu'un admin peut donner le rôle administrateur à un membre
     public function testAdminPeutPromouvoirUnMembre(): void
     {
         $this->client->loginUser($this->creerUtilisateur('admin@exemple.fr', 'admin', true));
@@ -170,6 +182,7 @@ class SecuriteControllerTest extends WebTestCase
         self::assertTrue($this->em->find(Utilisateur::class, $membre->getId())->isAdmin());
     }
 
+    // Vérifie que le message d'erreur de connexion est en français
     public function testMessageDErreurDeConnexionEnFrancais(): void
     {
         $this->creerUtilisateur('membre@exemple.fr', 'membre');
@@ -181,6 +194,7 @@ class SecuriteControllerTest extends WebTestCase
         self::assertSelectorTextContains('.flash-erreur', 'Identifiants invalides.');
     }
 
+    // Vérifie que le bouton de déconnexion fonctionne
     public function testDeconnexionAvecLeBouton(): void
     {
         $this->client->loginUser($this->creerUtilisateur('membre@exemple.fr', 'membre'));
@@ -193,6 +207,7 @@ class SecuriteControllerTest extends WebTestCase
         self::assertSelectorTextContains('.nav', 'Connexion');
     }
 
+    // Vérifie qu'un simple lien ne suffit pas pour déconnecter (protection CSRF)
     public function testDeconnexionRefuseeParUnSimpleLien(): void
     {
         $this->client->loginUser($this->creerUtilisateur('membre@exemple.fr', 'membre'));
@@ -201,6 +216,7 @@ class SecuriteControllerTest extends WebTestCase
         self::assertResponseStatusCodeSame(405);
     }
 
+    // Vérifie qu'un admin peut supprimer un membre qui a des programmes et des séances
     public function testAdminPeutSupprimerUnMembreQuiADesDonnees(): void
     {
         $this->client->loginUser($this->creerUtilisateur('admin@exemple.fr', 'admin', true));
@@ -226,6 +242,7 @@ class SecuriteControllerTest extends WebTestCase
         self::assertNull($this->em->find(Programme::class, $idProgramme), 'Les programmes du membre sont supprimés avec lui');
     }
 
+    // Vérifie qu'une action admin est refusée sans jeton CSRF
     public function testActionAdminRefuseeSansJetonCsrf(): void
     {
         $this->client->loginUser($this->creerUtilisateur('admin@exemple.fr', 'admin', true));

@@ -14,7 +14,7 @@ class ImagesExercices
     private const QUALITE_WEBP = 80;
     private const DOSSIER_PUBLIC = '/images/exercices/';
 
-    // Reçoit les services utilisés par la classe (injection de dépendances)
+    // Symfony fournit ici les services dont la classe a besoin (injection de dépendances)
     public function __construct(
         private readonly HttpClientInterface $client,
         #[Autowire('%kernel.project_dir%/public')]

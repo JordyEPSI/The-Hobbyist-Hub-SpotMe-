@@ -24,7 +24,7 @@ class InscriptionType extends AbstractType
             ->add('email', EmailType::class, [
                 'label' => 'Email',
             ])
-            // Champ non lié à l'entité : le mot de passe en clair n'est jamais stocké.
+            // Champ non lié à l'entité : le mot de passe en clair n'est jamais stocké
             ->add('motDePasseClair', RepeatedType::class, [
                 'type' => PasswordType::class,
                 'mapped' => false,

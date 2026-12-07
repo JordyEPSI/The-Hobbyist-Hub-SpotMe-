@@ -13,12 +13,14 @@ class UtilisateurAdminTest extends WebTestCase
 
     private KernelBrowser $client;
 
+    // Avant chaque test : prépare le client et une base vide
     protected function setUp(): void
     {
         $this->client = static::createClient();
         $this->viderLaBase();
     }
 
+    // Remplit et envoie le formulaire de création de compte du back-office
     private function creerCompte(string $pseudo, string $role): void
     {
         $this->client->request('GET', '/admin/utilisateurs/nouveau');
@@ -31,6 +33,7 @@ class UtilisateurAdminTest extends WebTestCase
         ]);
     }
 
+    // Vérifie qu'un admin peut créer un compte membre
     public function testUnAdminCreeUnMembre(): void
     {
         $this->client->loginUser($this->creerUtilisateur('admin', true));
@@ -46,6 +49,7 @@ class UtilisateurAdminTest extends WebTestCase
         self::assertNotSame('motdepasse123', $membre->getPassword());
     }
 
+    // Vérifie qu'un admin peut créer un autre administrateur
     public function testUnAdminCreeUnAutreAdmin(): void
     {
         $this->client->loginUser($this->creerUtilisateur('admin', true));
@@ -56,6 +60,7 @@ class UtilisateurAdminTest extends WebTestCase
         self::assertTrue($nouveau->isAdmin());
     }
 
+    // Vérifie qu'on ne peut pas créer deux comptes avec le même pseudo
     public function testPseudoDejaPrisRefuse(): void
     {
         $this->client->loginUser($this->creerUtilisateur('admin', true));
@@ -66,6 +71,7 @@ class UtilisateurAdminTest extends WebTestCase
         self::assertSelectorTextContains('body', 'Ce pseudo est déjà pris.');
     }
 
+    // Vérifie qu'un simple membre n'a pas accès à la création de comptes
     public function testUnMembreNePeutPasCreerDeCompte(): void
     {
         $this->client->loginUser($this->creerUtilisateur('membre'));

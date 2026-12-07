@@ -21,6 +21,7 @@ class ProgrammeControllerTest extends WebTestCase
     private Exercice $squat;
     private Exercice $dips;
 
+    // Avant chaque test : base vide, un auteur et deux exercices
     protected function setUp(): void
     {
         $this->client = static::createClient();
@@ -43,6 +44,7 @@ class ProgrammeControllerTest extends WebTestCase
         ]);
     }
 
+    // Relit le programme depuis la base, pour voir ce qui a vraiment été enregistré
     private function relire(Programme $programme): ?Programme
     {
         $this->em->clear();
@@ -50,6 +52,7 @@ class ProgrammeControllerTest extends WebTestCase
         return $this->em->find(Programme::class, $programme->getId());
     }
 
+    // Vérifie qu'un membre peut créer un programme puis y ajouter jours et exercices
     public function testCreerUnProgrammePuisLeConstruire(): void
     {
         $this->client->loginUser($this->auteur);
@@ -82,6 +85,7 @@ class ProgrammeControllerTest extends WebTestCase
         self::assertSelectorTextContains('.jour', 'Squat');
     }
 
+    // Vérifie qu'enregistrer une nouvelle structure remplace bien l'ancienne
     public function testReconstruireRemplaceLAncienneStructure(): void
     {
         $programme = $this->creerProgramme($this->auteur, 'PPL', 'ppl', true);
@@ -97,6 +101,7 @@ class ProgrammeControllerTest extends WebTestCase
         self::assertSame('Legs', $programme->getJourProgrammes()->first()->getNom());
     }
 
+    // Vérifie qu'une structure invalide est refusée et que rien n'est enregistré
     public function testStructureInvalideRefuseeSansRienEnregistrer(): void
     {
         $programme = $this->creerProgramme($this->auteur, 'PPL', 'ppl', true);
@@ -119,6 +124,7 @@ class ProgrammeControllerTest extends WebTestCase
         }
     }
 
+    // Vérifie que la construction est refusée sans jeton CSRF
     public function testConstructionSansJetonCsrfRefusee(): void
     {
         $programme = $this->creerProgramme($this->auteur, 'PPL', 'ppl', true);
@@ -132,6 +138,7 @@ class ProgrammeControllerTest extends WebTestCase
         self::assertCount(0, $this->relire($programme)->getJourProgrammes());
     }
 
+    // Vérifie qu'un membre ne peut ni modifier ni supprimer le programme d'un autre
     public function testUnAutreMembreNePeutNiModifierNiSupprimer(): void
     {
         $programme = $this->creerProgramme($this->auteur, 'PPL', 'ppl', true);
@@ -147,6 +154,7 @@ class ProgrammeControllerTest extends WebTestCase
         self::assertNotNull($this->relire($programme));
     }
 
+    // Vérifie qu'un visiteur est renvoyé vers la connexion pour créer un programme
     public function testUnVisiteurDoitSeConnecter(): void
     {
         $this->creerProgramme($this->auteur, 'PPL', 'ppl', true);
@@ -159,6 +167,7 @@ class ProgrammeControllerTest extends WebTestCase
         self::assertSame(0, $this->em->getRepository(Commentaire::class)->count([]));
     }
 
+    // Vérifie que l'auteur peut supprimer son propre programme
     public function testLAuteurSupprimeSonProgramme(): void
     {
         $programme = $this->creerProgramme($this->auteur, 'PPL', 'ppl', true);
@@ -171,6 +180,7 @@ class ProgrammeControllerTest extends WebTestCase
         self::assertNull($this->relire($programme));
     }
 
+    // Vérifie qu'un membre peut commenter un programme
     public function testCommenterUnProgramme(): void
     {
         $this->creerProgramme($this->auteur, 'PPL', 'ppl', true);
@@ -185,6 +195,7 @@ class ProgrammeControllerTest extends WebTestCase
         self::assertSelectorNotExists('.commentaire b');
     }
 
+    // Vérifie qu'un commentaire vide est refusé
     public function testCommentaireVideRefuse(): void
     {
         $this->creerProgramme($this->auteur, 'PPL', 'ppl', true);
@@ -198,6 +209,7 @@ class ProgrammeControllerTest extends WebTestCase
         self::assertSame(0, $this->em->getRepository(Commentaire::class)->count([]));
     }
 
+    // Vérifie qu'on ne peut pas commenter le programme privé d'un autre membre
     public function testImpossibleDeCommenterUnProgrammePriveDUnAutre(): void
     {
         $this->creerProgramme($this->auteur, 'Secret', 'secret', false);
@@ -208,6 +220,7 @@ class ProgrammeControllerTest extends WebTestCase
         self::assertResponseStatusCodeSame(403);
     }
 
+    // Vérifie qu'un membre peut noter un programme puis changer sa note
     public function testNoterPuisChangerSaNote(): void
     {
         $this->creerProgramme($this->auteur, 'PPL', 'ppl', true);
@@ -225,6 +238,7 @@ class ProgrammeControllerTest extends WebTestCase
         self::assertSelectorTextContains('.badges', '2,0 / 5');
     }
 
+    // Vérifie qu'on ne peut pas noter son propre programme ni donner une note hors de 1 à 5
     public function testOnNeNotePasSonPropreProgrammeNiHorsLimite(): void
     {
         $this->creerProgramme($this->auteur, 'PPL', 'ppl', true);
@@ -240,6 +254,7 @@ class ProgrammeControllerTest extends WebTestCase
         self::assertSame(0, $this->em->getRepository(Noter::class)->count([]));
     }
 
+    // Vérifie qu'un admin peut masquer un commentaire
     public function testLAdminMasqueUnCommentaire(): void
     {
         $programme = $this->creerProgramme($this->auteur, 'PPL', 'ppl', true);
@@ -256,6 +271,7 @@ class ProgrammeControllerTest extends WebTestCase
         self::assertSelectorTextNotContains('body', 'Message insultant');
     }
 
+    // Vérifie qu'un admin peut supprimer un programme depuis le back-office
     public function testLAdminSupprimeUnProgrammeDepuisLeBackOffice(): void
     {
         $programme = $this->creerProgramme($this->auteur, 'Secret', 'secret', false);
@@ -269,6 +285,7 @@ class ProgrammeControllerTest extends WebTestCase
         self::assertNull($this->relire($programme));
     }
 
+    // Vérifie que la modération est interdite aux membres
     public function testModerationReserveeAuxAdmins(): void
     {
         $this->client->loginUser($this->creerUtilisateur('membre'));

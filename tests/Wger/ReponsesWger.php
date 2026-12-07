@@ -12,6 +12,7 @@ use Symfony\Component\HttpClient\Response\MockResponse;
 // Fausses réponses de l'API wger, pour tester sans réseau
 final class ReponsesWger
 {
+    // Réponse wger d'un exercice traduit en français
     public static function developpeCouche(): array
     {
         return [
@@ -30,6 +31,7 @@ final class ReponsesWger
         ];
     }
 
+    // Réponse wger d'un exercice disponible seulement en anglais
     public static function crunchEnAnglais(): array
     {
         return [

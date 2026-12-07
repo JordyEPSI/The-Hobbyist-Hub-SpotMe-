@@ -26,6 +26,7 @@ class Cibler
     #[Assert\NotNull]
     private ?bool $estPrincipal = null;
 
+    // Getters et setters
     public function getExercice(): ?Exercice
     {
         return $this->exercice;
